@@ -1,0 +1,80 @@
+\subsection{Modelo em Espaço de Estados}
+\label{sec:identificacao}
+
+Os controladores preditivos utilizam um modelo dinâmico do processo para antecipar o seu comportamento futuro, e a resolução do modelo fenomenológico do ciclo completo, descrito na Seção~\ref{sec:PSA}, é custosa demais para esse fim.
+Por isso, o comportamento ciclo a ciclo do processo é representado por um modelo discreto linear do tipo ARX (\textit{Autoregressive with Exogenous Input}), identificado a partir de dados.
+Nesse tipo de modelo, a saída no instante seguinte é uma combinação linear de amostras das entradas e das saídas do processo, e o modelo pode ser reescrito em espaço de estados, que é a forma em que os controladores preditivos são formulados.
+
+Neste trabalho, as variáveis manipuladas são as durações das etapas do ciclo, reunidas no vetor
+\begin{equation}
+  \mathbf{u}_c = \begin{bmatrix} t_{\text{feed}} & t_{\text{rinse}} & t_{\text{blow}} & t_{\text{purge}} \end{bmatrix}^{\top},
+  \label{eq:entradas_ciclo}
+\end{equation}
+expressas em segundos e sujeitas às restrições operacionais
+\begin{equation}
+  \mathbf{u}_{\min} = \begin{bmatrix} 600 & 187 & 130 & 80 \end{bmatrix}^{\top}\,\text{s}, \qquad
+  \mathbf{u}_{\max} = \begin{bmatrix} 715 & 265 & 140 & 115 \end{bmatrix}^{\top}\,\text{s},
+  \label{eq:restricoes_entradas}
+\end{equation}
+determinadas com base nos estudos e análises de \textcite{rebello_2022}.
+As variáveis controladas são os KPIs das Equações~\eqref{eq:pur_h2} a \eqref{eq:rec_co2}, que compõem o vetor de saídas
+\begin{equation}
+  \mathbf{y}_c = \begin{bmatrix} \text{Pur}_{\ce{H2}} & \text{Pur}_{\ce{CO2}} & \text{Rec}_{\ce{CO2}} \end{bmatrix}^{\top}.
+  \label{eq:saidas_ciclo}
+\end{equation}
+
+Para a identificação, o modelo fenomenológico foi simulado ao longo de 200 ciclos completos de operação, com perturbações nas durações das etapas, e os KPIs foram calculados ao final de cada ciclo.
+Assim, o índice $k$ passa a representar o número do ciclo, e não mais o tempo contínuo.
+Metade dos ciclos foi utilizada para a estimação dos parâmetros e a outra metade para a validação do modelo.
+Com $\mathbf{u}_c$ e $\mathbf{y}_c$ expressos em variáveis de desvio em relação ao ponto de operação nominal
+\begin{equation}
+  \mathbf{y}_c^{0} = \begin{bmatrix} 66{,}6 & 89{,}8 & 94{,}0 \end{bmatrix}^{\top}\%, \qquad
+  \mathbf{u}_c^{0} = \begin{bmatrix} 680 & 265 & 130 & 80 \end{bmatrix}^{\top}\,\text{s},
+  \label{eq:ponto_operacao}
+\end{equation}
+identificou-se o modelo ARX \parencite{araujo_2026}
+\begin{equation}
+  \mathbf{y}_c(k+1) = \boldsymbol{\Theta}^{\top}\boldsymbol{\varphi}(k),
+  \label{eq:arx}
+\end{equation}
+em que $\boldsymbol{\Theta}$ é a matriz de parâmetros e $\boldsymbol{\varphi}(k)$ é o vetor de regressores, composto por amostras passadas das entradas e das saídas do processo.
+
+Para a formulação dos controladores preditivos, o modelo ARX é reescrito em espaço de estados discreto.
+A matriz de parâmetros é particionada em dois blocos,
+\begin{equation}
+  \boldsymbol{\Theta} = \begin{bmatrix} \boldsymbol{\Theta}_y \\ \boldsymbol{\Theta}_u \end{bmatrix},
+  \label{eq:particao_theta}
+\end{equation}
+de forma que
+\begin{equation}
+  \mathbf{y}_c(k+1) = \boldsymbol{\Theta}_y^{\top}\mathbf{y}_c(k) + \boldsymbol{\Theta}_u^{\top}\mathbf{u}_c(k).
+  \label{eq:arx_particionado}
+\end{equation}
+Definindo as matrizes $\mathbf{A}=\boldsymbol{\Theta}_y^{\top}$, $\mathbf{B}=\boldsymbol{\Theta}_u^{\top}$ e $\mathbf{C}=\mathbf{I}$, obtém-se o modelo em espaço de estados
+\begin{equation}
+  \mathbf{x}_c(k+1) = \mathbf{A}\,\mathbf{x}_c(k) + \mathbf{B}\,\mathbf{u}_c(k), \qquad
+  \mathbf{y}_c(k) = \mathbf{C}\,\mathbf{x}_c(k),
+  \label{eq:espaco_estados}
+\end{equation}
+em que $\mathbf{x}_c(k)$ é o vetor de estados, adotado como o próprio vetor de saídas.
+Os parâmetros estimados resultam nas matrizes
+\begin{equation}
+  \mathbf{A} =
+  \begin{bmatrix}
+    0{,}3668 & 0{,}0029 & \phantom{-}0{,}0150 \\
+    0{,}7981 & 0{,}5252 & \phantom{-}0{,}0058 \\
+    2{,}5342 & 1{,}5001 & -0{,}0900
+  \end{bmatrix},
+  \label{eq:matriz_a}
+\end{equation}
+\begin{equation}
+  \mathbf{B} =
+  \begin{bmatrix}
+    -0{,}0073           & -0{,}0139           & 0{,}0037 & \phantom{-}0{,}0188 \\
+    \phantom{-}0{,}0177 & \phantom{-}0{,}0578 & 0{,}0145 & -0{,}0871           \\
+    -0{,}0339           & -0{,}1135           & 0{,}0468 & \phantom{-}0{,}2705
+  \end{bmatrix}.
+  \label{eq:matriz_b}
+\end{equation}
+
+Esse modelo é utilizado como modelo interno dos controladores preditivos apresentados nas próximas seções.

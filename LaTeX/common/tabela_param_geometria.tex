@@ -1,0 +1,30 @@
+\begin{table}[H]
+  \centering
+  \caption{Parâmetros geométricos e operacionais do modelo fenomenológico.}
+  \label{tab:param_geometria}
+  \begin{tabular}{p{3.4cm} p{5.4cm} c c}
+    \hline
+    Símbolo                                       & Descrição                                        & Unidade                   & Valor                  \\
+    \hline
+    \multicolumn{4}{l}{\textbf{Geometria e leito}}                                                                                                        \\
+    \hline
+    $L$                                           & Comprimento da coluna                            & m                         & $0{,}31$               \\ % L
+    $d_{wi}$                                      & Diâmetro interno da coluna                       & m                         & $0{,}021$              \\ % dw
+    $\varepsilon$                                 & Porosidade do leito                              & --                        & $0{,}52$               \\ % eps_bed
+    $R_p$                                         & Raio da partícula                                & m                         & $1{,}5\times10^{-3}$   \\ % rp
+    $a_p = 3/R_p$                                 & Área superficial externa específica da partícula & $\mathrm{m^{-1}}$         & $2000$                 \\ % alfaM
+    $\rho_p$                                      & Densidade da partícula                           & $\mathrm{kg/m^3}$         & $823$                  \\ % rhop
+    $\rho_b = (1-\varepsilon)\rho_p$              & Densidade aparente do leito                      & $\mathrm{kg/m^3}$         & $395{,}04$             \\ % rhob
+    \hline
+    \multicolumn{4}{l}{\textbf{Condições operacionais}}                                                                                                   \\
+    \hline
+    $P$                                           & Pressão total                                    & Pa                        & $2{,}0\times10^{5}$    \\ % P0
+    $T_{\mathrm{in}}$                             & Temperatura de alimentação                       & K                         & $303$                  \\ % Tinlet
+    $T_{\mathrm{ext}}(t)$                         & Temperatura externa (entrada do modelo)          & K                         & variável               \\ % u.Text(t)
+    $Q_{\mathrm{in}}$                             & Vazão volumétrica de alimentação                 & $\mathrm{m^3/s}$          & $5{,}49\times10^{-6}$  \\ % vazao
+    $u$                                           & Velocidade superficial                           & $\mathrm{m/s}$            & $1{,}585\times10^{-2}$ \\ % uinlet
+    $R_g$                                         & Constante universal dos gases                    & $\mathrm{J/(mol\cdot K)}$ & $8{,}314$              \\ % Rgas
+    $C_{T,\mathrm{in}} = P/(R_g T_{\mathrm{in}})$ & Concentração total na alimentação                & $\mathrm{mol/m^3}$        & $79{,}39$              \\ % Cgt0
+    \hline
+  \end{tabular}
+\end{table}

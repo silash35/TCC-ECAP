@@ -1,0 +1,64 @@
+\subsection{Redes Neurais Fenomenologicamente Informadas}
+\label{sec:pinn}
+
+As PINNs são redes neurais artificiais cujo treinamento incorpora, além do ajuste aos dados, o atendimento às equações governantes do processo, que passam a atuar como um termo de regularização na função de custo \parencite{raissi_2019,karniadakis_2021}.
+Na formulação original, a rede mapeia as coordenadas espaço-temporais nas variáveis do processo, e os resíduos das EDPs são calculados por diferenciação automática em pontos de colocação \parencite{raissi_2019}.
+Neste trabalho, adota-se uma variante em tempo discreto e de estrutura autorregressiva, na qual a rede descrita na Seção~\ref{sec:rna} atua como preditor um passo à frente.
+A função $\sigma$ adotada é suave e comumente utilizada em PINNs.
+O estado previsto $\hat{\mathbf{y}}_{k+1}$ é retornado na escala física, na qual são avaliados o resíduo das EDOs e o desvio em relação aos dados.
+
+Os dados de treinamento e de teste foram gerados por simulação do modelo fenomenológico da etapa de adsorção, utilizando a biblioteca SciPy \parencite{virtanen_2020} com o método BDF, adequado à integração de sistemas rígidos como o obtido pela discretização do método das linhas.
+Foram realizadas duas simulações de 20 horas cada, uma para o conjunto de treinamento e outra para o conjunto de teste, nas quais foram aplicadas perturbações na temperatura externa $T_{ext}$, a fim de excitar a dinâmica do sistema.
+A Figura~\ref{fig:dados_treinamento} apresenta o conjunto de treinamento: o perfil de $T_{ext}$ combina perturbações de diferentes naturezas e amplitudes, o que produz respostas transitórias variadas nas concentrações e nas temperaturas do gás.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../../figures/scipy_train.png}
+  \caption[Dados de treinamento obtidos por simulação do modelo fenomenológico.]{Dados de treinamento obtidos por simulação do modelo fenomenológico com o SciPy.}
+  \label{fig:dados_treinamento}
+\end{figure}
+
+Os estados e a entrada foram amostrados com passo de tempo constante $\Delta t$, e os pares entrada-saída formados a partir dessas amostras foram usados no treinamento da rede.
+
+O treinamento combina o ajuste aos dados e o atendimento às equações governantes, conforme o fluxo da Figura~\ref{fig:pinn_treinamento}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.9\textwidth}{!}{\input{../common/figures/pinn-training.tex}}
+  \caption[Fluxo de treinamento da PINN proposta.]{Fluxo de treinamento da PINN proposta. O estado previsto $\hat{\mathbf{y}}_{k+1}$ é utilizado no cálculo do resíduo das equações diferenciais, por meio de uma derivada numérica, e do desvio em relação aos dados. Ambos compõem a função de custo, que é minimizada para ajustar os parâmetros da rede.}
+  \label{fig:pinn_treinamento}
+\end{figure}
+
+Como as equações do modelo já se apresentam como um sistema de EDOs, $d\mathbf{y}/dt = \mathbf{f}(\mathbf{y}, \mathbf{a})$, em que $\mathbf{a}$ reúne as variáveis auxiliares do modelo, a física é imposta sem diferenciação automática, com as derivadas sendo aproximadas por derivação numérica.
+O resíduo, dado pela Equação~\eqref{eq:residuo_pinn}, é a diferença entre $\mathbf{f}$ avaliada no estado previsto e a derivada temporal aproximada por diferença regressiva de três pontos, calculada com o estado previsto e os dois estados anteriores obtidos dos dados de simulação,
+\begin{equation}
+  \mathbf{r}_{k+1} = \mathbf{f}\left(\hat{\mathbf{y}}_{k+1}, \mathbf{a}_{k+1}\right) - \frac{3\hat{\mathbf{y}}_{k+1} - 4\mathbf{y}_{k} + \mathbf{y}_{k-1}}{2\,\Delta t}.
+  \label{eq:residuo_pinn}
+\end{equation}
+A função de custo, Equação~\eqref{eq:loss}, é a soma ponderada de um termo associado às EDOs e de um termo associado aos dados,
+\begin{equation}
+  \mathcal{L} = \omega_1 \cdot \mathcal{L}_{\mathrm{EDOs}} + \omega_2 \cdot \mathcal{L}_{\mathrm{data}},
+  \label{eq:loss}
+\end{equation}
+em que $\omega_1$ e $\omega_2$ são os pesos de cada termo.
+Na implementação, esses pesos são definidos separadamente para cada grupo de variáveis de estado ($C_i$, $\bar{q}_i$, $T_g$, $T_p$ e $T_w$), a fim de compensar as diferenças de ordem de grandeza entre elas.
+As parcelas são definidas por
+\begin{equation}
+  \mathcal{L}_{\mathrm{EDOs}} = \frac{1}{N} \sum_{k=1}^{N} \left( \mathbf{r}_{k+1} \right)^2,
+  \label{eq:loss_edos}
+\end{equation}
+\begin{equation}
+  \mathcal{L}_{\mathrm{data}} = \frac{1}{N} \sum_{k=1}^{N} \left( \mathbf{y}_{k+1} - \hat{\mathbf{y}}_{k+1} \right)^2,
+  \label{eq:loss_data}
+\end{equation}
+em que $N$ é o número de pontos de treinamento, $\mathbf{r}_{k+1}$ é o resíduo físico da Equação~\eqref{eq:residuo_pinn}, $\mathbf{y}_{k+1}$ é o estado obtido dos dados de simulação e $\hat{\mathbf{y}}_{k+1}$ é o estado previsto pela rede.
+
+A minimização de $\mathcal{L}$ é realizada com o otimizador Adam, com taxa de aprendizado de $10^{-3}$ e $10{.}000$ épocas, sendo mantido o modelo da época de menor custo.
+A Figura~\ref{fig:loss_pinn} apresenta a evolução da função de custo até essa época.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../../figures/loss-PINN.png}
+  \caption{Evolução da função de custo da PINN ao longo das épocas de treinamento.}
+  \label{fig:loss_pinn}
+\end{figure}

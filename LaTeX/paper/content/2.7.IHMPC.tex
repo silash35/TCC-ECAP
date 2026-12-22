@@ -1,0 +1,32 @@
+\subsection{Controle Preditivo de Horizonte Infinito}
+\label{sec:IHMPC}
+
+Os esquemas de MPC de Horizonte Infinito (IHMPC) destacam-se por sua formulação estabilizante, baseada na inclusão de custos terminais e restrições associadas aos modos estáveis do sistema, garantindo propriedades formais de estabilidade em malha fechada \parencite{xavier_2020}.
+Neste trabalho, o modelo ARX da Seção~\ref{sec:identificacao} foi reescrito no formato OPOM \parencite{xavier_2020}. Para isso, o modelo foi convertido em uma matriz de transferência e a resposta ao degrau de cada elemento foi decomposta em frações parciais, separando o ganho estático, associado aos estados integradores, dos modos dinâmicos associados aos polos estáveis, que formam as matrizes $\mathbf{D}_0$, $\mathbf{D}_d$ e $\mathbf{F}$. O vetor de estados resultante é definido como
+\begin{equation}
+  \mathbf{x}_c(k) = \begin{bmatrix} \mathbf{x}_c^{s}(k) \\ \mathbf{x}_c^{d}(k) \end{bmatrix},
+  \label{eq:estado_opom}
+\end{equation}
+onde $\mathbf{x}_c^{s}$ corresponde aos estados integradores introduzidos pela forma incremental e $\mathbf{x}_c^{d}$ corresponde aos estados associados aos polos estáveis do sistema.
+O modelo em espaço de estados expandido é dado por
+\begin{equation}
+  \begin{aligned}
+    \mathbf{x}_c(k+1) & = \begin{bmatrix} \mathbf{I} & \mathbf{0} \\ \mathbf{0} & \mathbf{F} \end{bmatrix} \mathbf{x}_c(k) + \begin{bmatrix} \mathbf{D}_0 \\ \mathbf{D}_d \mathbf{F} \mathbf{N} \end{bmatrix} \Delta\mathbf{u}_c(k), \\
+    \mathbf{y}_c(k)   & = \begin{bmatrix} \mathbf{I} & \boldsymbol{\Psi} \end{bmatrix} \mathbf{x}_c(k),
+  \end{aligned}
+  \label{eq:opom}
+\end{equation}
+onde $\mathbf{F}$ é uma matriz diagonal formada pelos polos estáveis do sistema, $\mathbf{D}_0$ representa a matriz de ganho estático do processo, $\mathbf{D}_d$ contém os resíduos associados à dinâmica estável, $\mathbf{N}$ é a matriz de estrutura que relaciona os estados dinâmicos às entradas manipuladas e $\boldsymbol{\Psi}$ é a matriz de mapeamento dos estados dinâmicos para as saídas do processo.
+
+O problema de otimização associado ao IHMPC é formulado como
+\begin{equation}
+  \min_{\Delta\mathbf{u}_c,\,\boldsymbol{\delta}} \; \sum_{j=1}^{\infty} \left\| \mathbf{y}_c(k+j|k) - \mathbf{y}_{sp} \right\|_{\mathbf{Q}}^{2} + \sum_{j=0}^{N_c-1} \left\| \Delta\mathbf{u}_c(k+j|k) \right\|_{\mathbf{R}}^{2} + \left\| \boldsymbol{\delta} \right\|_{\mathbf{S}}^{2},
+  \label{eq:otimizacao_ihmpc}
+\end{equation}
+sujeito às Equações~\eqref{eq:restricoes_mpc}, \eqref{eq:estado_opom}, \eqref{eq:opom} e à restrição terminal,
+\begin{equation}
+  \mathbf{x}_c^{s}(k) - \boldsymbol{\delta} - \mathbf{y}_{sp} = \mathbf{0},
+  \label{eq:restricao_terminal}
+\end{equation}
+onde $\boldsymbol{\delta}$ representa as variáveis de folga da restrição terminal e $\mathbf{S}$ é a matriz de ponderação associada a essas variáveis.
+Como o horizonte de predição é infinito, o IHMPC não requer a definição explícita de um horizonte de predição finito $N_p$.

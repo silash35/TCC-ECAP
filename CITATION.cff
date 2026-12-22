@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: Data-Driven Modeling and Predictive Control of Pressure Swing Adsorption
+message: Please cite the following work when using this software.
+type: software
+authors:
+  - given-names: Silas
+    family-names: Araújo
+    email: silash35@gmail.com
+    orcid: "https://orcid.org/0009-0004-8001-461X"
+repository-code: "https://github.com/silash35/TCC-ECAP"
+keywords:
+  - Pressure Swing Adsorption
+  - Physics-Informed Neural Networks
+  - Model Predictive Control
+  - Embedded Systems
+preferred-citation:
+  type: thesis
+  thesis-type: Trabalho de Conclusão de Curso (Bacharelado)
+  authors:
+    - family-names: Araújo
+      given-names: Silas Henrique Alves
+  title: >-
+    Modelagem Orientada a Dados e Controle Preditivo Aplicados a Processos de
+    Adsorção por Modulação de Pressão
+  institution:
+    name: Universidade Federal da Bahia
+    city: Salvador
+    region: BA
+    country: BR
+  year: 2026
+  month: 12
+  languages:
+    - pt

@@ -1,0 +1,133 @@
+\documentclass[12pt]{article}
+\input{style.tex}
+
+\usepackage{multirow}
+
+\usepackage{tikz}
+\usetikzlibrary{tikzmark,arrows,shapes,positioning,chains}
+
+% Dados do trabalho
+\autor{\uppercase{Silas Henrique Alves Araújo}}
+\titulodotrabalho{\uppercase{Modelagem Orientada a Dados e Controle Preditivo Aplicados a Processos de Adsorção por Modulação de Pressão}}
+\orientador{Márcio André Fernandes Martins}
+\coorientador{Leonardo Silva de Souza}
+\datadotrabalho{11}{dezembro}{2026}
+
+\begin{document}
+
+% Elementos pré-textuais
+\pagenumbering{roman}
+
+\makecapa
+\makefolhaderosto
+
+\addmembrocomissao{Prof. Dr. Márcio André Fernandes Martins}
+\addmembrocomissao{Prof. Dr. Rodrigo Lima Meira}
+\addmembrocomissao{Profa. Dra. Poliana Pastorele da Silva Quirino}
+\makefolhadeaprovacao
+
+\newpage
+
+\setcounter{page}{4}
+
+\titulopretextual{AGRADECIMENTOS}
+O autor agradece o apoio financeiro da Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP), através do Programa de Recursos Humanos para Descarbonização e Transformação Digital para Indústria de Petróleo e Gás da Universidade Federal da Bahia (PRH 41/UFBA), sob a gestão da Fundação de Amparo à Pesquisa do Estado de São Paulo (FAPESP), processo n.◦ 2025/03627-1.
+\newpage
+
+\input{content/0.resumo.tex}
+\newpage
+
+\listoffigures
+\newpage
+
+\listoftables
+\newpage
+
+\titulopretextual{LISTA DE ABREVIATURAS E SIGLAS}
+\noindent ARX -- Modelo Autorregressivo com Entrada Exógena (\textit{Autoregressive with Exogenous Input})
+
+\noindent BDF -- Fórmula de Diferenciação Regressiva (\textit{Backward Differentiation Formula})
+
+\noindent CCUS -- Captura, Utilização e Armazenamento de Carbono (\textit{Carbon Capture, Utilization and Storage})
+
+\noindent EDA -- Equação Diferencial Algébrica
+
+\noindent EDO -- Equação Diferencial Ordinária
+
+\noindent EDP -- Equação Diferencial Parcial
+
+\noindent FNN -- Rede Neural de Alimentação Direta (\textit{Feedforward Neural Network})
+
+\noindent IHMPC -- MPC de Horizonte Infinito (\textit{Infinite Horizon Model Predictive Control})
+
+\noindent IoT -- Internet das Coisas (\textit{Internet of Things})
+
+\noindent KPI -- Indicador Chave de Desempenho (\textit{Key Performance Indicator})
+
+\noindent LDF -- Força Motriz Linear (\textit{Linear Driving Force})
+
+\noindent MAPE -- Erro Percentual Absoluto Médio (\textit{Mean Absolute Percentage Error})
+
+\noindent MPC -- Controle Preditivo Baseado em Modelo (\textit{Model Predictive Control})
+
+\noindent MPE -- Erro Percentual Médio (\textit{Mean Percentage Error})
+
+\noindent MSE -- Erro Quadrático Médio (\textit{Mean Squared Error})
+
+\noindent NARX -- Modelo Autorregressivo Não Linear com Entrada Exógena (\textit{Nonlinear Autoregressive with Exogenous Input})
+
+\noindent ONNX -- \textit{Open Neural Network Exchange}
+
+\noindent OPOM -- Modelo Orientado à Predição da Saída (\textit{Output Prediction Oriented Model})
+
+\noindent PINN -- Rede Neural Fenomenologicamente Informada (\textit{Physics-Informed Neural Network})
+
+\noindent PSA -- Adsorção por Modulação de Pressão (\textit{Pressure Swing Adsorption})
+
+\noindent RNA -- Rede Neural Artificial
+
+\newpage
+
+\tableofcontents
+\newpage
+
+% Elementos textuais
+\pagenumbering{arabic}
+
+\input{content/1.introdução}
+\clearpage
+
+\section{Fundamentação Teórica}
+\input{content/2.1.PSA}
+\input{content/2.2.RNAs}
+\input{content/2.3.PINNs}
+\input{content/2.4.embarque}
+\input{content/2.5.espaço_de_estados}
+\input{content/2.6.MPC}
+\input{content/2.7.IHMPC}
+\clearpage
+
+\input{content/3.metodologia}
+\clearpage
+
+\input{content/4.resultados}
+\clearpage
+\input{content/5.conclusão}
+\clearpage
+
+% Referências
+\printbibliography[title={REFERÊNCIAS}, heading=bibintoc]
+
+% Apêndice
+\clearpage
+
+\section*{Declaração de uso de inteligência artificial}
+
+Declara-se que ferramentas de inteligência artificial (IA) foram utilizadas como recursos auxiliares durante o desenvolvimento deste trabalho, com a finalidade de apoiar atividades de revisão textual e de aprimoramento da redação.
+Além disso, foram utilizadas para auxílio à elaboração de códigos e rotinas computacionais.
+
+Especificamente, foram utilizados modelos de linguagem da família Claude, desenvolvidos pela Anthropic, acessados por meio de interface de conversação.
+
+O uso de ferramentas de inteligência artificial, assim como de qualquer outra ferramenta, não substitui a autoria do trabalho, que permanece sob inteira responsabilidade do autor.
+
+\end{document}

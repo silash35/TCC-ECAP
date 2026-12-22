@@ -1,0 +1,150 @@
+\section{Frente 1: PINN da etapa de adsorção}
+
+\subsection{Metodologia}
+
+\begin{frame}{Modelo 1: etapa de adsorção (curva de ruptura)}
+  \begin{columns}[T]
+    \column{0.38\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[height=0.6\textheight]{figures/esquematic.png}
+      \caption{Etapa de adsorção do PSA.}
+    \end{figure}
+    \column{0.62\textwidth}
+    \begin{block}{}
+      \begin{itemize}
+        \item Modelo descrito em \citeonline{silva_2013}.
+        \item Mistura de \ce{H2}, \ce{CH4} e \ce{CO2}.
+        \item Hipóteses: gás ideal, sem gradientes radiais, perda de carga desprezível, entre outras simplificações.
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Papel neste trabalho (Frente 1)}
+      \begin{itemize}
+        \item Resolvido numericamente (SciPy, método BDF) para gerar os dados de treino e de teste.
+        \item Fornece a física imposta à PINN e a referência de precisão e de custo computacional.
+      \end{itemize}
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Estrutura: PINN autorregressiva}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{figure}
+        \centering
+        \resizebox{\linewidth}{!}{\input{../common/figures/PINN.tex}}
+        \caption{Estrutura da rede neural proposta.}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Preditor um passo à frente}
+        \begin{center}
+          $\hat{\mathbf{y}}_{\mathbf{k+1}} = \mathcal{N}_{\theta}\left(\mathbf{y}_{k},\, \mathbf{u}_{k},\, \mathbf{y}_{k-1},\, \mathbf{u}_{k-1}\right)$
+        \end{center}
+        \begin{itemize}
+          \item $\mathbf{y}$: $C_i$, $\bar{q}_i$, $T_g$, $T_p$ e $T_w$ em todos os nós da malha.
+          \item $\mathbf{u}$: temperatura externa $T_{ext}$.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Rede}
+        \begin{itemize}
+          \item FNN com 2 camadas ocultas de 512 neurônios.
+          \item Função de ativação $\tanh$.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dados de Treinamento}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{figure}
+        \centering
+        \includegraphics[trim=0 9.4cm 0 0, clip, width=\linewidth]{../../figures/scipy_train.png}
+        \includegraphics[trim=0 0 0 24cm, clip, width=\linewidth]{../../figures/scipy_train.png}
+        \caption{Dados de treinamento (SciPy).}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{itemize}
+        \item Modelo fenomenológico resolvido com SciPy (método BDF).
+        \item Duas simulações de 20~h: uma para treino e outra para teste.
+        \item Perturbações em $T_{ext}$ de naturezas e amplitudes variadas.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Fluxo de Treinamento}
+  \begin{figure}
+    \centering
+    \resizebox{1\linewidth}{!}{\input{../common/figures/pinn-training.tex}}
+    \caption{Fluxo de treinamento da PINN.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Implementação embarcada e avaliação}
+  \begin{block}{Fluxo de implantação}
+    \centering
+    PyTorch $\rightarrow$ ONNX \cite{onnxruntime}
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Raspberry Pi (embarcado)}
+        \begin{itemize}
+          \item Raspberry Pi 4 Model B;
+          \item 8~GB de RAM.
+        \end{itemize}
+      \end{exampleblock}
+      \begin{exampleblock}{Computador (referência)}
+        \begin{itemize}
+          \item AMD Ryzen 5 2400G;
+          \item 24~GiB de RAM;
+          \item Arch Linux.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Desempenho preditivo}
+        \begin{itemize}
+          \item Cenário de teste de 20~h.
+          \item Simulação \textbf{recursiva}: a saída da rede é realimentada como entrada.
+        \end{itemize}
+      \end{block}
+      \begin{block}{Desempenho computacional}
+        \begin{itemize}
+          \item PINN (ONNX Runtime), PINN (PyTorch) e SciPy.
+          \item Nas duas plataformas.
+          \item 100 execuções do mesmo cenário.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Resultados}
+
+\begin{frame}{Desempenho Preditivo}
+  \begin{figure}
+    \centering
+    \includegraphics[trim=0 0 0 8cm, clip, width=0.63\linewidth]{../../figures/PINN_comparison.png}
+    \caption{PINN $\times$ SciPy no conjunto de teste (20~h).}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Custo computacional (Computador)}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{../../figures/benchmark_pc_frequency.png}\\[2pt]
+    \caption{Distribuição de tempos de execução do computador.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Custo computacional (Raspberry Pi)}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{../../figures/benchmark_rb_frequency.png}
+    \caption{Distribuição de tempos de execução do Raspberry Pi.}
+  \end{figure}
+\end{frame}

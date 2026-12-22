@@ -1,0 +1,46 @@
+\subsection{Controle Preditivo Baseado em Modelo}
+\label{sec:MPC}
+
+O Controle Preditivo Baseado em Modelo (MPC) permite o tratamento explícito de restrições, a consideração simultânea de múltiplas variáveis manipuladas e controladas e a antecipação do comportamento futuro do processo por meio de um modelo dinâmico \parencite{ferramosca_2010}.
+Neste trabalho, o MPC é baseado no modelo em espaço de estados da Seção~\ref{sec:identificacao}, na forma incremental das entradas (MPC convencional), e os limites operacionais das variáveis manipuladas
+\begin{equation}
+  \mathbf{u}_{\min} \leq \mathbf{u}_c(k+i) \leq \mathbf{u}_{\max}, \qquad 0 \leq i < N_c,
+  \label{eq:restricoes_mpc}
+\end{equation}
+são impostos como restrições no problema de otimização.
+
+No MPC convencional, as variáveis de decisão do problema de otimização são os incrementos futuros das entradas de controle, definidos por
+\begin{equation}
+  \Delta\mathbf{u}_c(k+i) = \mathbf{u}_c(k+i) - \mathbf{u}_c(k+i-1), \qquad 0 \leq i < N_c.
+  \label{eq:incremento}
+\end{equation}
+As entradas são reconstruídas a partir da condição inicial conhecida $\mathbf{u}_c(k-1)$, segundo
+\begin{equation}
+  \mathbf{u}_c(k+i) = \mathbf{u}_c(k-1) + \sum_{j=0}^{i} \Delta\mathbf{u}_c(k+j), \qquad 0 \leq i < N_c.
+  \label{eq:reconstrucao_u}
+\end{equation}
+
+Para viabilizar essa formulação, o modelo discreto em espaço de estados é reescrito na forma expandida
+\begin{equation}
+  \begin{aligned}
+    \tilde{\mathbf{x}}_c(k+1) & = \begin{bmatrix} \mathbf{A} & \mathbf{B} \\ \mathbf{0} & \mathbf{I} \end{bmatrix} \tilde{\mathbf{x}}_c(k) + \begin{bmatrix} \mathbf{B} \\ \mathbf{I} \end{bmatrix} \Delta\mathbf{u}_c(k), \\
+    \mathbf{y}_c(k)           & = \begin{bmatrix} \mathbf{C} & \mathbf{0} \end{bmatrix} \tilde{\mathbf{x}}_c(k),
+  \end{aligned}
+  \label{eq:espaco_estados_expandido}
+\end{equation}
+onde o estado aumentado é definido como
+\begin{equation}
+  \tilde{\mathbf{x}}_c(k) = \begin{bmatrix} \mathbf{x}_c(k) \\ \mathbf{u}_c(k-1) \end{bmatrix}.
+  \label{eq:estado_aumentado}
+\end{equation}
+
+A cada instante de amostragem $k$, resolve-se o problema de otimização
+\begin{equation}
+  \min_{\Delta\mathbf{u}_c} \; \sum_{i=1}^{N_p} \left\| \mathbf{y}_c(k+i|k) - \mathbf{y}_{sp} \right\|_{\mathbf{Q}}^{2} + \sum_{i=0}^{N_c-1} \left\| \Delta\mathbf{u}_c(k+i|k) \right\|_{\mathbf{R}}^{2},
+  \label{eq:otimizacao_mpc}
+\end{equation}
+sujeito às Equações~\eqref{eq:restricoes_mpc} a \eqref{eq:estado_aumentado}.
+Nessa formulação, $\mathbf{y}_{sp}$ é o vetor de referências (\textit{setpoints}) das saídas, $N_p$ é o horizonte de predição, $N_c$ é o horizonte de controle, $\mathbf{Q}$ e $\mathbf{R}$ são matrizes diagonais de ponderação que ajustam, respectivamente, a importância do erro de rastreamento e do esforço de controle, e $\Delta\mathbf{u}_c$ representa a sequência ótima de incrementos de controle calculada a cada instante de amostragem.
+Apenas o primeiro incremento ótimo é aplicado à planta, sendo o procedimento repetido no próximo instante de amostragem, segundo o princípio do horizonte móvel.
+
+Os estados do sistema são estimados por meio de um filtro de Kalman, o qual corrige o modelo interno do controlador a partir das medições disponíveis da planta, garantindo maior robustez frente a ruídos e incertezas de modelagem.

@@ -1,0 +1,41 @@
+\section{Considerações Finais}
+\label{sec:conclusao}
+
+\subsection{Conclusão}
+
+Este trabalho investigou o uso de modelos simplificados do processo PSA em duas frentes: a representação da dinâmica da etapa de adsorção por meio de uma PINN, com implementação em uma plataforma Raspberry Pi, e o controle preditivo do comportamento ciclo a ciclo, com um modelo linear em espaço de estados como modelo interno dos controladores.
+
+Na primeira frente, adotou-se uma PINN em tempo discreto, de estrutura autorregressiva, que atua como um preditor um passo à frente e incorpora o modelo fenomenológico por meio do resíduo do sistema de EDOs obtido pelo método das linhas, sem o uso de diferenciação automática.
+O treinamento foi realizado com dados gerados por simulação com o SciPy, sob perturbações na temperatura externa.
+Quanto ao desempenho preditivo, a PINN foi avaliada em um cenário de teste, no qual a rede opera sobre as suas próprias predições.
+Os resultados mostraram que a rede reproduziu o sentido, o instante e a ordem de grandeza das respostas dos componentes na saída da coluna, com desvios se concentrando em alguns picos e vales.
+
+Quanto ao custo computacional, no computador a simulação com a PINN foi mais rápida do que a resolução do modelo fenomenológico com o SciPy, e a exportação para o formato ONNX, com a inferência no ONNX Runtime, resultou na abordagem mais rápida entre as três avaliadas.
+Ressalta-se que a exportação do modelo para ONNX não altera seu comportamento, uma vez que a rede exportada produziu as mesmas predições que a implementação original em PyTorch.
+No Raspberry Pi, todas as abordagens foram mais lentas do que no computador, mas a ordenação entre elas se manteve, e o impacto foi muito mais severo para o modelo fenomenológico.
+O tempo de simulação com o SciPy tornou-se muito elevado nessa plataforma, o que limita o uso do modelo fenomenológico em aplicações que demandam múltiplas avaliações do modelo em curtos intervalos de tempo.
+A PINN, por outro lado, manteve tempos baixos no cenário embarcado, e a versão em ONNX foi novamente a mais rápida.
+Esse resultado mostra a viabilidade de executar o modelo substituto em uma plataforma de baixo custo, o que atende ao objetivo de implementação embarcada.
+
+Na segunda frente, os tempos das etapas do ciclo foram utilizados como variáveis manipuladas para controlar os indicadores-chave de desempenho do processo, em um modelo identificado a partir de dados do modelo fenomenológico simulado no gPROMS\textsuperscript{\textregistered}.
+O MPC convencional foi capaz de eliminar o erro estacionário, mas sua resposta transitória foi mais lenta e apresentou maior sobressinal, com tempo médio de acomodação de 26,22 ciclos.
+O IHMPC apresentou o melhor desempenho no cenário simulado, ajustando de forma mais eficiente os tempos das etapas do ciclo e alcançando rapidamente os valores de referência dos KPIs, sem erro estacionário, com resposta transitória superior e tempo médio de acomodação de 13,56 ciclos.
+De forma geral, esses resultados reforçam o potencial de estratégias preditivas mais estruturadas, como o IHMPC, para o controle de unidades PSA.
+
+Algumas limitações devem ser consideradas.
+Em relação à PINN, os dados de treinamento e de teste são provenientes de simulação, e não de dados experimentais, e o estudo se restringe à etapa de adsorção, sem abranger o ciclo completo da PSA.
+Em relação ao modelo simplificado de ciclos, por ser linear e descrever o processo de ciclo a ciclo, ele não admite mudanças no meio de um ciclo: as durações das etapas são definidas ao início de cada ciclo e só podem ser corrigidas no ciclo seguinte.
+Além disso, o modelo não captura a dinâmica interna das etapas.
+Em relação aos testes de controle, os controladores foram avaliados em simulação, com a planta representada pelo próprio modelo identificado com uma diferença de 5\% na matriz $\mathbf{B}$, e não pelo modelo fenomenológico do ciclo completo.
+
+\subsection{Trabalhos futuros}
+
+Como trabalhos futuros, sugere-se:
+
+\begin{itemize}
+  \item estender a PINN às demais etapas do ciclo PSA e avaliar os controladores com o modelo fenomenológico do ciclo completo como planta;
+  \item investigar o controle preditivo baseado em um modelo detalhado de todas as etapas do ciclo, com ou sem o uso de uma PINN, o que permitiria considerar a não linearidade do processo e ações de controle dentro do ciclo, superando as limitações do modelo linear ciclo a ciclo;
+  \item submeter os controladores a condições de operação mais exigentes, considerando duas extensões: a análise de cenários em que as restrições das variáveis manipuladas se tornem ativas e a inclusão de restrições nas variáveis controladas;
+  \item avaliar o custo computacional dessa abordagem em plataformas embarcadas, uma vez que o custo observado para o modelo fenomenológico, já elevado para a etapa de adsorção no Raspberry Pi, sugere que seu uso direto como modelo interno seria inviável, e uma PINN do ciclo completo poderia reduzir esse custo;
+  \item verificar se o ganho em fidelidade justifica a complexidade adicional, em comparação com o desempenho já obtido com o modelo linear.
+\end{itemize}

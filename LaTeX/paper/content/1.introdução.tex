@@ -1,0 +1,64 @@
+\section{Introdução}
+
+O aumento da concentração de \ce{CO2} na atmosfera, impulsionado pelas emissões antropogênicas associadas à produção de energia, ao transporte e às atividades industriais \parencite{soo_2024}, é um dos principais fatores por trás das mudanças climáticas.
+Segundo a \textit{National Oceanic and Atmospheric Administration} (NOAA), a concentração atmosférica de \ce{CO2} passou de cerca de 280~ppm no período pré-industrial para mais de 420~ppm em 2024 \parencite{lindsey_2025}.
+Nesse cenário, as tecnologias de captura, utilização e armazenamento de carbono (\textit{Carbon Capture, Utilization and Storage} -- CCUS) desempenham papel relevante na mitigação das emissões \parencite{garcia_2021}, e todas elas dependem de uma mesma etapa fundamental: a separação do \ce{CO2} das demais espécies presentes em uma dada corrente gasosa industrial.
+
+A separação do \ce{CO2} insere-se em um contexto mais amplo, pois a separação de misturas gasosas é uma etapa importante em diversos setores da indústria química, petroquímica e energética, sendo empregada em diferentes aplicações, como a purificação de gás natural, a purificação de correntes ricas em hidrogênio, a captura de \ce{CO2}, a separação de gases do ar e o \textit{upgrading} de biogás \parencite{rufford_2012,bahrun_2022}.
+A escolha da tecnologia de separação depende das características da corrente de alimentação, das especificações de pureza do produto e de aspectos relacionados à eficiência, aos requisitos energéticos e aos custos do processo.
+Entre as principais alternativas empregadas na separação e purificação de gases destacam-se a destilação criogênica, a absorção, a separação por membranas e a adsorção \parencite{rufford_2012,bahrun_2022}.
+Entre essas alternativas, os processos baseados em adsorção apresentam particular interesse devido aos seus baixos requisitos energéticos e à sua aplicabilidade na separação e purificação de diferentes correntes gasosas.
+Na purificação de gás de síntese (\textit{syngas}), por exemplo, processos adsortivos podem ser empregados tanto para a obtenção de hidrogênio de alta pureza quanto para o ajuste da composição \ce{H2}/\ce{CO} \parencite{regufe_2015}.
+Além disso, a adsorção também tem sido empregada na remoção de \ce{CO2} para o \textit{upgrading} de biogás \parencite{bahrun_2022}, evidenciando a versatilidade dessa tecnologia em diferentes aplicações de separação gasosa.
+
+Entre as tecnologias de adsorção, a Adsorção por Modulação de Pressão (\textit{Pressure Swing Adsorption} -- PSA) se destaca como uma das abordagens mais utilizadas industrialmente \parencite{grande_2012,khajuria_2013}.
+A PSA opera de forma cíclica, alternando etapas de adsorção, enxágue, despressurização e purga, o que permite a regeneração do material adsorvente sem a necessidade de aporte térmico e confere ao processo um equilíbrio favorável entre eficiência de separação e custo operacional \parencite{regufe_2015,rebello_2023}.
+Entretanto, essas características ampliam significativamente a complexidade associada à sua modelagem, simulação e controle.
+
+A representação fenomenológica do processo PSA é tradicionalmente realizada por meio de modelos baseados em princípios físicos, que descrevem explicitamente os fenômenos de transferência de massa, transferência de calor e equilíbrio de adsorção ao longo do leito \parencite{rebello_2025}.
+Embora esses modelos ofereçam elevada fidelidade física, sua resolução exige a integração de sistemas acoplados de equações diferenciais parciais e algébricas, o que resulta em elevado custo computacional \parencite{rebello_2025}.
+Essa limitação torna sua aplicação pouco viável em contextos que demandam múltiplas avaliações do modelo em curtos intervalos de tempo, como otimização em tempo real, controle preditivo e implementação em plataformas embarcadas com recursos computacionais restritos \parencite{martins_2021}.
+Diante desse cenário, modelos substitutos (\textit{surrogate models}) têm se estabelecido como uma alternativa eficaz para aproximar a dinâmica de processos PSA com custo computacional reduzido, viabilizando aplicações que seriam inviáveis com os modelos fenomenológicos completos \parencite{zhang_2021, rebello_2023}.
+
+Dentre as abordagens empregadas na construção de modelos substitutos, as Redes Neurais Artificiais (RNAs) têm ganhado destaque devido à sua capacidade de representar relações não lineares complexas a partir de dados, sem a necessidade de conhecimento detalhado dos mecanismos físicos subjacentes \parencite{rebello_2023,chatziasteriou_2025}.
+Estruturas como redes \textit{feedforward}, redes recorrentes e modelos autorregressivos com entradas exógenas (ARX/NARX) têm sido aplicadas com sucesso na representação de Indicadores Chave de Desempenho (\textit{Key Performance Indicators} -- KPIs) e variáveis dinâmicas de processos PSA \parencite{araujo_2026,martins_2021}.
+Entretanto, modelos puramente orientados por dados frequentemente apresentam limitações relacionadas à generalização fora da faixa de treinamento e à ausência de consistência física, o que pode comprometer sua confiabilidade em regiões pouco exploradas pelos dados \parencite{karniadakis_2021,raissi_2019}.
+
+Nesse contexto, as Redes Neurais Fenomenologicamente Informadas (\textit{Physics\linebreak -Informed Neural Networks} -- PINNs) surgem como uma abordagem promissora, ao incorporar diretamente nas redes neurais artificiais restrições físicas do processo, como equações diferenciais governantes, condições de contorno e balanços de massa e energia \parencite{raissi_2019,karniadakis_2021}.
+Essa incorporação permite que os modelos combinem a flexibilidade e o baixo custo computacional das RNAs com a consistência física dos modelos fenomenológicos, resultando em maior capacidade de generalização e robustez, especialmente em cenários com dados limitados \parencite{karniadakis_2021,raissi_2019}.
+Um exemplo de aplicação de PINNs à PSA é o trabalho de \textcite{wu_2025}, que modelam o ciclo para a separação de \ce{CO2}/\ce{N2}.
+Os autores decompõem o ciclo em cinco sub-redes, uma por etapa, e treinadas com dados rotulados obtidos por simulação de volumes finitos.
+Contudo, nesse estudo a PINN atua como solucionadora das Equações Diferenciais Parciais (EDPs): a rede mapeia apenas as coordenadas espaço-temporais nas variáveis de estado, e as condições de contorno e iniciais de cada etapa são impostas na função de custo, com a temperatura externa considerada constante.
+Dessa forma, cada sub-rede representa a solução de um problema com condições fixas, de modo que condições de operação diferentes demandariam novo treinamento.
+Além disso, esse estudo não avalia a execução em plataformas embarcadas.
+
+Do ponto de vista operacional, a natureza cíclica e multivariável da PSA também impõe desafios ao controle do processo.
+Pequenas variações em grandezas como tempos de etapa, pressões e vazões podem provocar desvios expressivos na pureza e na recuperação dos produtos, e estratégias baseadas em malhas de controle independentes têm dificuldade de lidar com as interações entre essas variáveis \parencite{khajuria_2013}.
+Nesse cenário, o Controle Preditivo Baseado em Modelo (\textit{Model Predictive Control} -- MPC) apresenta-se como uma alternativa atrativa, pois utiliza um modelo dinâmico para antecipar o comportamento futuro do processo, tratando de forma explícita restrições operacionais e múltiplas variáveis manipuladas e controladas.
+Aplicações de MPC a unidades PSA, inclusive em formulações econômicas e não lineares apoiadas em técnicas de inteligência artificial, têm apresentado ganhos de desempenho e de robustez operacional \parencite{martins_2021}.
+Entre as formulações disponíveis, o MPC de horizonte infinito (\textit{Infinite Horizon MPC} -- IHMPC) destaca-se por incluir custo e restrições terminais que conferem garantia de estabilidade em malha fechada \parencite{odloak_2004}.
+Em qualquer caso, o desempenho do controlador depende do modelo interno adotado, o que leva a um compromisso entre a simplicidade de modelos lineares, identificados a partir de dados, e a fidelidade de modelos mais complexos.
+
+Assim, este trabalho investiga duas frentes complementares, ambas baseadas no uso de modelos substitutos do processo PSA e que atuam em escalas distintas.
+A primeira trata da dinâmica dentro da etapa de adsorção, na qual o modelo substituto busca reproduzir, com baixo custo computacional, a resposta do modelo fenomenológico.
+Adota-se uma PINN em tempo discreto, de estrutura autorregressiva, que atua como preditor um passo à frente a partir dos estados e da temperatura externa.
+A rede incorpora o modelo fenomenológico por meio do resíduo do sistema de equações diferenciais ordinárias obtido pela discretização espacial, avaliado por diferenças finitas e sem o uso de diferenciação automática.
+O treinamento utiliza dados gerados por simulação do modelo fenomenológico sob perturbações na temperatura externa, e a rede é avaliada em simulação recursiva.
+O modelo treinado é implementado em um Raspberry Pi 4 Model B, sendo avaliados seu desempenho preditivo e seu custo computacional em comparação com a resolução do modelo fenomenológico, de modo a verificar a viabilidade de seu uso em plataformas embarcadas.
+A segunda frente trata do comportamento do processo ciclo a ciclo, no qual o modelo substituto atua como modelo interno de controle, e foi originalmente desenvolvida em \textcite{araujo_2026}, cujos resultados são incorporados neste trabalho.
+Identifica-se um modelo linear do tipo ARX a partir de dados de simulação do ciclo completo, para uso como modelo interno de controladores preditivos, e comparam-se o MPC convencional e o IHMPC na manipulação dos tempos das etapas para o controle de indicadores de pureza e recuperação, em simulações em malha fechada com perturbações nos \textit{setpoints} e incertezas paramétricas.
+Em ambos os casos, o modelo substituto é empregado como alternativa à resolução do modelo fenomenológico completo, visando à redução do custo computacional.
+
+\subsection{Objetivo Geral}
+
+Desenvolver e avaliar abordagens de modelagem simplificada aplicadas a processos de PSA, considerando a representação da dinâmica da etapa de adsorção por redes neurais informadas pela física para implementação em plataformas embarcadas e a utilização de modelos dinâmicos lineares para avaliação de estratégias de controle preditivo do processo ciclo a ciclo.
+
+\subsection{Objetivos Específicos}
+
+Para alcançar o objetivo geral, foram definidos os seguintes objetivos específicos:
+\begin{itemize}
+  \item desenvolver um modelo substituto baseado em uma PINN autorregressiva, incorporando informações do modelo fenomenológico da etapa de adsorção, e avaliar sua capacidade de reproduzir a dinâmica do sistema sob perturbações na temperatura externa;
+  \item verificar a viabilidade de implantação da PINN em hardware embarcado (Raspberry Pi), comparando seu custo computacional com o da simulação numérica do modelo fenomenológico;
+  \item identificar, a partir de dados de simulação do ciclo completo, um modelo dinâmico linear do tipo ARX, representado em espaço de estados, que relacione os tempos das etapas do ciclo aos indicadores de pureza e recuperação;
+  \item comparar o desempenho do MPC convencional e do IHMPC, ambos com o modelo ARX como modelo interno, sendo este reescrito em espaço de estados e, no caso do IHMPC, no formato de modelo orientado à predição da saída (\textit{Output Prediction Oriented Model} -- OPOM), em simulações em malha fechada com perturbações nos \textit{setpoints} e incertezas paramétricas.
+\end{itemize}

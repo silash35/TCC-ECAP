@@ -1,0 +1,68 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+A metodologia está organizada de acordo com as duas frentes investigadas.
+A primeira trata da dinâmica interna da etapa de adsorção e é abordada na Seção~\ref{sec:testes_pinn}, na qual se descrevem o cenário de teste da PINN, as métricas utilizadas para quantificar a qualidade das predições e a comparação do custo computacional com o do modelo fenomenológico.
+A segunda frente corresponde ao estudo de \textcite{araujo_2026}, aqui incorporado, sobre o comportamento do processo ciclo a ciclo e o controle preditivo.
+
+\subsection{Desempenho Preditivo e Computacional da PINN}
+\label{sec:testes_pinn}
+
+A capacidade preditiva da PINN foi avaliada em um cenário de teste de 20 horas, gerado pelo modelo fenomenológico com perturbações na temperatura externa e não utilizado no treinamento.
+A rede foi simulada de forma recursiva: os estados iniciais $\mathbf{y}_0$ e $\mathbf{y}_1$ e o perfil da entrada exógena $\mathbf{u}_k$ (temperatura externa $T_{ext}$) foram retirados dos dados de teste e, a partir daí, a saída da rede em cada passo foi realimentada como entrada no passo seguinte.
+A simulação do modelo fenomenológico resolvida com o SciPy foi tomada como referência.
+A comparação foi feita para a PINN executada em PyTorch e para a PINN exportada em ONNX, a fim de verificar se a exportação altera as predições.
+A qualidade das predições foi quantificada por meio do MSE, do MAPE, do MPE e do coeficiente de determinação ($R^2$), definidos pelas Equações~\eqref{eq:mse} a \eqref{eq:r2},
+\begin{equation}
+  \mathrm{MSE} = \frac{1}{N_{\mathrm{teste}}} \sum_{i=1}^{N_{\mathrm{teste}}} \left( y_i - \hat{y}_i \right)^2,
+  \label{eq:mse}
+\end{equation}
+\begin{equation}
+  \mathrm{MAPE} = \frac{100\%}{N_{\mathrm{teste}}} \sum_{i=1}^{N_{\mathrm{teste}}} \left| \frac{y_i - \hat{y}_i}{y_i} \right|,
+  \label{eq:mape}
+\end{equation}
+\begin{equation}
+  \mathrm{MPE} = \frac{100\%}{N_{\mathrm{teste}}} \sum_{i=1}^{N_{\mathrm{teste}}} \frac{y_i - \hat{y}_i}{y_i},
+  \label{eq:mpe}
+\end{equation}
+\begin{equation}
+  R^2 = 1 - \frac{\sum_{i=1}^{N_{\mathrm{teste}}} \left( y_i - \hat{y}_i \right)^2}{\sum_{i=1}^{N_{\mathrm{teste}}} \left( y_i - \bar{y} \right)^2},
+  \label{eq:r2}
+\end{equation}
+em que $N_{\mathrm{teste}}$ é o número de pontos do conjunto de teste, $y_i$ é o valor obtido por simulação com o SciPy, $\hat{y}_i$ é o valor previsto pela PINN e $\bar{y}$ é a média dos valores simulados.
+Com essa definição, valores positivos do MPE indicam subestimação média do modelo, e valores negativos indicam superestimação.
+As métricas foram calculadas para cada grupo de variáveis de estado, considerando todos os nós da malha e todos os instantes do conjunto de teste.
+
+O desempenho computacional foi avaliado pelo tempo de execução de três abordagens: a simulação da PINN com o ONNX Runtime, a simulação da mesma rede diretamente em PyTorch (sem ONNX) e a simulação do modelo fenomenológico resolvida pelo SciPy.
+Cada abordagem foi executada nas duas plataformas descritas na Seção~\ref{sec:raspberry}.
+Em ambas as plataformas, cada abordagem foi executada 100 vezes sobre o mesmo cenário do conjunto de teste, e o tempo decorrido de cada execução foi registrado, de modo que os resultados são apresentados em termos dos valores mínimo, médio e máximo.
+
+\subsection{Modelo Simplificado e Controle em Malha Fechada}
+\label{sec:testes_controle}
+
+Antes de utilizar o modelo em espaço de estados como modelo interno dos controladores, ele foi comparado com os dados do modelo fenomenológico simulado no gPROMS\textsuperscript{\textregistered}.
+Foram simulados 200 ciclos completos, dos quais 50\% foram utilizados na identificação e 50\% na validação, e as saídas do modelo identificado, os KPIs, foram comparadas com as obtidas no gPROMS\textsuperscript{\textregistered}.
+
+Os controladores, MPC convencional e IHMPC, foram implementados e simulados em MATLAB\textsuperscript{\textregistered}.
+Nas simulações em malha fechada, ambos empregam o modelo identificado em espaço de estados, enquanto a planta é representada pelo mesmo modelo, porém com uma diferença de 5\% na matriz $\mathbf{B}$, associada às entradas do sistema, a fim de avaliar o desempenho frente a incertezas paramétricas.
+Os parâmetros de sintonia foram mantidos iguais para os dois controladores, exceto $N_p$, conforme a Tabela~\ref{tab:sintonia}.
+
+\begin{table}[H]
+  \centering
+  \caption{Parâmetros de sintonia utilizados nos controladores.}
+  \label{tab:sintonia}
+  \begin{tabular}{lcc}
+    \hline
+    Parâmetro    & MPC convencional      & IHMPC                 \\
+    \hline
+    $N_c$        & 5                     & 5                     \\
+    $N_p$        & 50                    & $\infty$              \\
+    $\mathbf{Q}$ & diag([5 1 1])         & diag([5 1 1])         \\
+    $\mathbf{R}$ & diag([0,2 0,5 0,5 1]) & diag([0,2 0,5 0,5 1]) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Todos os controladores foram simulados a partir da mesma condição inicial.
+Em cada cenário, foram considerados 300 ciclos operacionais, aplicando-se perturbações em degrau nos \textit{setpoints} dos KPIs.
+O desempenho foi avaliado pelo seguimento de \textit{setpoint}, por meio do tempo de acomodação, adotando como critério atingir 98\% do valor do \textit{setpoint}, do sobressinal e da presença de \textit{offset}.

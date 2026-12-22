@@ -1,0 +1,39 @@
+\subsection{Redes Neurais Artificiais}
+\label{sec:rna}
+
+As Redes Neurais Artificiais (RNAs) são modelos computacionais inspirados no funcionamento do cérebro humano, compostos por neurônios artificiais interligados e organizados em diferentes camadas.
+Cada neurônio possui pesos associados às suas entradas e um viés \parencite{krenker_2011}.
+Em uma Rede Neural de Alimentação Direta (\textit{Feedforward Neural Network} -- FNN), as camadas se organizam em sequência, de modo que a saída de cada camada é a entrada da seguinte, sem conexões de retorno.
+
+Neste trabalho, adota-se uma rede neural em tempo discreto e de estrutura autorregressiva, que atua como preditor um passo à frente. Essa estrutura é adotada porque, ao aproximar a evolução dos estados de um instante para o seguinte, a rede pode ser empregada com diferentes condições iniciais e perfis de $T_{ext}$ sem novo treinamento. Para isso, a rede recebe os estados e a entrada exógena no instante atual e no instante anterior e retorna o vetor de estados no instante seguinte, conforme a Equação~\eqref{eq:narx_pinn}, de forma análoga às estruturas NARX empregadas na modelagem de processos,
+\begin{equation}
+  \hat{\mathbf{y}}_{k+1} = \mathcal{N}_{\theta}\left(\mathbf{y}_{k},\, \mathbf{u}_{k},\, \mathbf{y}_{k-1},\, \mathbf{u}_{k-1}\right),
+  \label{eq:narx_pinn}
+\end{equation}
+em que $\mathcal{N}_{\theta}$ representa a rede neural com parâmetros $\theta$, $\mathbf{y}$ é o vetor de estados e $\mathbf{u}$ é o vetor de entradas exógenas, correspondente à temperatura externa $T_{ext}$.
+O vetor $\mathbf{y}_k$ reúne as variáveis do modelo fenomenológico (concentrações $C_i$, quantidades adsorvidas $\bar{q}_i$ e temperaturas $T_g$, $T_p$ e $T_w$) em todos os nós da malha de diferenças finitas do método das linhas.
+
+A rede $\mathcal{N}_{\theta}$ é uma FNN, cuja estrutura é ilustrada na Figura~\ref{fig:pinn_estrutura}.
+Ela possui duas camadas ocultas com 512 neurônios cada, com função de ativação tangente hiperbólica ($\sigma$), seguidas de uma camada de saída linear.
+A camada de entrada tem dimensão $2(n_y + n_u)$, correspondente à concatenação de $\mathbf{y}_{k}$, $u_{k}$, $\mathbf{y}_{k-1}$ e $u_{k-1}$, em que $n_y$ e $n_u$ são os números de estados e de entradas exógenas, respectivamente.
+A camada de saída tem dimensão $n_y$ e corresponde a $\hat{\mathbf{y}}_{k+1}$.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.7\textwidth}{!}{\input{../common/figures/PINN.tex}}
+  \caption[Estrutura da rede neural proposta.]{Estrutura da rede neural proposta. Os estados e as entradas exógenas dos instantes $k$ e $k-1$ alimentam as camadas ocultas, que retornam o estado previsto $\hat{\mathbf{y}}_{k+1}$.}
+  \label{fig:pinn_estrutura}
+\end{figure}
+
+Como as variáveis possuem ordens de grandeza muito distintas, as entradas e saídas da rede são normalizadas pelo método min-max para o intervalo $[-1,\,1]$.
+A normalização das entradas é dada pela Equação~\eqref{eq:norm}, e a desnormalização das saídas da rede, pela Equação~\eqref{eq:denorm},
+\begin{equation}
+  \tilde{x} = 2\,\frac{x - x_{\min}}{x_{\max} - x_{\min}} - 1,
+  \label{eq:norm}
+\end{equation}
+\begin{equation}
+  y = \frac{\tilde{y} + 1}{2}\left(y_{\max} - y_{\min}\right) + y_{\min},
+  \label{eq:denorm}
+\end{equation}
+em que $x_{\min}$, $x_{\max}$, $y_{\min}$ e $y_{\max}$ são os valores mínimo e máximo de cada variável de entrada e de saída no conjunto de treinamento, e $\tilde{x}$ e $\tilde{y}$ são as variáveis normalizadas.
+Dessa forma, as camadas ocultas operam sobre valores normalizados, enquanto o estado previsto $\hat{\mathbf{y}}_{k+1}$ é retornado na escala física.

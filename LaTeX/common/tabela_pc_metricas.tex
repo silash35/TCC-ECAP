@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\caption{Métricas de desvio das predições da PINN (PyTorch) e da PINN exportada em ONNX em relação à simulação com o SciPy, no conjunto de teste.}
+\label{tab:metrics_pc}
+\begin{tabular}{llcccc}
+\hline
+Modelo & Variável & MSE & MAPE / \% & MPE / \% & $R^2$ \\ \hline
+    \multirow{9}{*}{PINN-PyTorch} & $C_{\ce{H2}}$ & $1{,}05\times10^{-4}$ & 0,02 & $-$0,00 & 0,9288 \\
+     & $C_{\ce{CH4}}$ & $4{,}15\times10^{-3}$ & 0,22 & $-$0,03 & 0,9446 \\
+     & $C_{\ce{CO2}}$ & $2{,}90\times10^{-1}$ & 0,83 & $-$0,14 & 0,9696 \\
+     & $T_g$ & $6{,}98\times10^{-1}$ & 0,22 & 0,03 & 0,9973 \\
+     & $\bar{q}_1$ & $5{,}70\times10^{-7}$ & 0,66 & $-$0,09 & 0,9960 \\
+     & $\bar{q}_2$ & $3{,}31\times10^{-5}$ & 1,17 & $-$0,22 & 0,9955 \\
+     & $\bar{q}_3$ & $4{,}11\times10^{-3}$ & 1,39 & $-$0,35 & 0,9962 \\
+     & $T_p$ & $6{,}90\times10^{-1}$ & 0,22 & 0,02 & 0,9973 \\
+     & $T_w$ & $7{,}30\times10^{-1}$ & 0,22 & 0,01 & 0,9973 \\
+\hline
+    \multirow{9}{*}{PINN-ONNX} & $C_{\ce{H2}}$ & $1{,}05\times10^{-4}$ & 0,02 & $-$0,00 & 0,9288 \\
+     & $C_{\ce{CH4}}$ & $4{,}15\times10^{-3}$ & 0,22 & $-$0,03 & 0,9446 \\
+     & $C_{\ce{CO2}}$ & $2{,}90\times10^{-1}$ & 0,83 & $-$0,14 & 0,9696 \\
+     & $T_g$ & $6{,}98\times10^{-1}$ & 0,22 & 0,03 & 0,9973 \\
+     & $\bar{q}_1$ & $5{,}70\times10^{-7}$ & 0,66 & $-$0,09 & 0,9960 \\
+     & $\bar{q}_2$ & $3{,}31\times10^{-5}$ & 1,17 & $-$0,22 & 0,9955 \\
+     & $\bar{q}_3$ & $4{,}11\times10^{-3}$ & 1,39 & $-$0,35 & 0,9962 \\
+     & $T_p$ & $6{,}90\times10^{-1}$ & 0,22 & 0,02 & 0,9973 \\
+     & $T_w$ & $7{,}30\times10^{-1}$ & 0,22 & 0,01 & 0,9973 \\
+\hline
+\end{tabular}
+\end{table}

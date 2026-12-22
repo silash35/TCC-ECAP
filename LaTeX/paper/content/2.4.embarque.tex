@@ -1,0 +1,8 @@
+\subsection{Implementação Embarcada em Raspberry Pi}
+\label{sec:raspberry}
+
+O Raspberry Pi é uma família de placas caracterizada pelo baixo custo, baixo consumo energético, dimensões compactas e alta versatilidade, sendo amplamente empregada em aplicações de IoT, robótica, domótica, automação, monitoramento de processos, além de diversas outras atividades de prototipagem e desenvolvimento tecnológico \parencite{mathe_2024}.
+Neste trabalho, a placa escolhida para a implementação embarcada foi o Raspberry Pi 4 Model B com 8~GB de memória RAM, que representa o cenário embarcado e é comparado a um computador usado como referência.
+O computador é equipado com um processador AMD Ryzen 5 2400G (quatro núcleos e oito \textit{threads}), 24~GiB de memória RAM, processador gráfico integrado AMD Radeon Vega 11 e sistema operacional Arch Linux (\textit{kernel} 6.18, 64 bits).
+
+Para otimizar a inferência em tempo de execução, a PINN treinada em PyTorch \parencite{ansel_2024} foi exportado para o formato ONNX (\textit{Open Neural Network Exchange}), e a inferência foi executada com o \textit{ONNX Runtime} \parencite{onnxruntime}.

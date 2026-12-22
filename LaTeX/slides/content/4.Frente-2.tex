@@ -1,0 +1,256 @@
+\section{Frente 2: Controle preditivo do ciclo PSA}
+
+\subsection{Metodologia}
+
+\begin{frame}{Modelo 2: ciclo completo da PSA}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}
+      \centering
+      \includegraphics[width=\linewidth]{figures/esquematic_2.png}
+      \caption{Esquema do processo PSA. Adaptado de \citeonline{araujo_2026}.}
+    \end{figure}
+    \column{0.5\textwidth}
+    \begin{block}{}
+      \begin{itemize}
+        \item Modelo completo, descrito em \citeonline{rebello_2022}.
+        \item Descreve as quatro etapas: adsorção, enxágue, despressurização e purga.
+        \item Mistura de \ce{CO2}, \ce{CO} e \ce{H2}.
+      \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Papel neste trabalho (Frente 2)}
+      \begin{itemize}
+        \item Simulado no \textbf{gPROMS}.
+        \item Fonte dos dados para identificar o modelo em espaço de estados usado no controle.
+      \end{itemize}
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Variáveis do Modelo}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{block}{Manipuladas: durações das etapas}
+        \begin{center}
+          $\mathbf{u}_c = \begin{bmatrix} t_{\text{feed}} & t_{\text{rinse}} & t_{\text{blow}} & t_{\text{purge}} \end{bmatrix}^{\top}$
+        \end{center}
+        \begin{table}
+          \centering
+          \small
+          \renewcommand{\arraystretch}{1.1}
+          \begin{tabular}{lccc}
+            \hline
+            Etapa              & Mínimo / s & Nominal / s & Máximo / s \\
+            \hline
+            $t_{\text{feed}}$  & 600        & 680         & 715        \\
+            $t_{\text{rinse}}$ & 187        & 265         & 265        \\
+            $t_{\text{blow}}$  & 130        & 130         & 140        \\
+            $t_{\text{purge}}$ & 80         & 80          & 115        \\
+            \hline
+          \end{tabular}
+        \end{table}
+        \vspace{-0.5em}
+        \begin{itemize}
+          \item Limites definidos com base em \citeonline{rebello_2022}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{exampleblock}{Controladas: KPIs}
+        \begin{center}
+          $\mathbf{y}_c = \begin{bmatrix} \text{Pur}_{\ce{H2}} & \text{Pur}_{\ce{CO2}} & \text{Rec}_{\ce{CO2}} \end{bmatrix}^{\top}$
+        \end{center}
+        Valores nominais:
+        \begin{itemize}
+          \item Pureza de \ce{H2}: 66,6\%.
+          \item Pureza de \ce{CO2}: 89,8\%.
+          \item Recuperação de \ce{CO2}: 94,0\%.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Simulação e Separação dos Dados}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Simulação}
+        \begin{itemize}
+          \item Ciclo completo simulado no gPROMS.
+          \item 200 ciclos, com perturbações nas durações das etapas.
+          \item KPIs calculados ao final de cada ciclo: $k$ é o número do ciclo.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{exampleblock}{Separação dos dados}
+        \begin{itemize}
+          \item 50\% dos ciclos para identificação.
+          \item 50\% dos ciclos para validação.
+          \item Variáveis de desvio em relação ao ponto de operação.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Modelo ARX e Espaço de Estados}
+  \begin{block}{Modelo ARX \cite{araujo_2026}}
+    \[
+      \mathbf{y}_c(k+1) = \boldsymbol{\Theta}^{\top}\boldsymbol{\varphi}(k),
+      \qquad
+      \boldsymbol{\varphi}(k) = \begin{bmatrix} \mathbf{y}_c(k) \\ \mathbf{u}_c(k) \end{bmatrix}
+    \]
+    \begin{itemize}
+      \item $\boldsymbol{\Theta}$: parâmetros; $\boldsymbol{\varphi}(k)$: amostras passadas das entradas e das saídas.
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Espaço de estados (forma incremental)}
+    \[
+      \tilde{\mathbf{x}}_c(k+1) = \begin{bmatrix}\mathbf{A} & \mathbf{B}\\ \mathbf{0} & \mathbf{I}\end{bmatrix}\tilde{\mathbf{x}}_c(k) + \begin{bmatrix}\mathbf{B}\\ \mathbf{I}\end{bmatrix}\Delta\mathbf{u}_c(k), \qquad
+      \mathbf{y}_c(k) = \begin{bmatrix}\mathbf{C} & \mathbf{0}\end{bmatrix}\tilde{\mathbf{x}}_c(k)
+    \]
+    \begin{itemize}
+      \item Estado aumentado: $\tilde{\mathbf{x}}_c(k) = \begin{bmatrix}\mathbf{x}_c(k)\\ \mathbf{u}_c(k-1)\end{bmatrix}$, com entrada $\Delta\mathbf{u}_c(k)$.
+      \item Com $\boldsymbol{\Theta} = \begin{bmatrix} \boldsymbol{\Theta}_y & \boldsymbol{\Theta}_u \end{bmatrix}$: $\mathbf{A}=\boldsymbol{\Theta}_y^{\top}$, $\mathbf{B}=\boldsymbol{\Theta}_u^{\top}$ e $\mathbf{C}=\mathbf{I}$.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Validação do Modelo}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/comparision-ARX.png}
+    \caption{Modelo identificado (ARX) $\times$ gPROMS em 200 ciclos (50\% identificação e 50\% validação). Fonte: \citeonline{araujo_2026}.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{MPC Convencional}
+  \begin{exampleblock}{Problema de otimização}
+    $$\min_{\Delta\mathbf{u}_c} \; \sum_{i=1}^{N_p} \left\| \mathbf{y}_c(k+i|k) - \mathbf{y}_{sp} \right\|_{\mathbf{Q}}^{2} + \sum_{i=0}^{N_c-1} \left\| \Delta\mathbf{u}_c(k+i|k) \right\|_{\mathbf{R}}^{2}$$
+    sujeito ao
+    \begin{itemize}
+      \item modelo em espaço de estados na forma incremental
+      \item $\mathbf{u}_{\min} \leq \mathbf{u}_c(k+i) \leq \mathbf{u}_{\max}$
+      \item $0 \leq i < N_c$
+    \end{itemize}
+    \vspace{0.5cm}
+    $\mathbf{Q}$ e $\mathbf{R}$ ponderam o erro de rastreamento e o esforço de controle.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{IHMPC: Modelo OPOM}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Reescrita do modelo}
+        \begin{itemize}
+          \item ARX convertido em matriz de transferência.
+          \item Resposta ao degrau decomposta em frações parciais.
+          \item $\mathbf{x}_c^{s}$: estados integradores.
+          \item $\mathbf{x}_c^{d}$: estados dos polos estáveis.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \begin{exampleblock}{Modelo expandido}
+        \[
+          \begin{aligned}
+            \mathbf{x}_c(k+1) & = \begin{bmatrix} \mathbf{I} & \mathbf{0} \\ \mathbf{0} & \mathbf{F} \end{bmatrix} \mathbf{x}_c(k) + \begin{bmatrix} \mathbf{D}_0 \\ \mathbf{D}_d \mathbf{F} \mathbf{N} \end{bmatrix} \Delta\mathbf{u}_c(k), \\
+            \mathbf{y}_c(k)   & = \begin{bmatrix} \mathbf{I} & \boldsymbol{\Psi} \end{bmatrix} \mathbf{x}_c(k)
+          \end{aligned}
+        \]
+        \begin{itemize}
+          \item $\mathbf{F}$: polos estáveis; $\mathbf{D}_0$: ganho estático.
+          \item $\mathbf{D}_d$: resíduos da dinâmica estável.
+          \item $\mathbf{N}$ e $\boldsymbol{\Psi}$: estrutura das entradas e mapeamento para as saídas.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{IHMPC: Otimização}
+  \begin{exampleblock}{Problema de otimização}
+    \[
+      \min_{\Delta\mathbf{u}_c,\,\boldsymbol{\delta}} \; \sum_{j=1}^{\infty} \left\| \mathbf{y}_c(k+j|k) - \mathbf{y}_{sp} \right\|_{\mathbf{Q}}^{2} + \sum_{j=0}^{N_c-1} \left\| \Delta\mathbf{u}_c(k+j|k) \right\|_{\mathbf{R}}^{2} + \left\| \boldsymbol{\delta} \right\|_{\mathbf{S}}^{2}
+    \]
+    sujeito ao
+    \begin{itemize}
+      \item modelo no formato OPOM
+      \item $\mathbf{u}_{\min} \leq \mathbf{u}_c(k+j) \leq \mathbf{u}_{\max}$
+      \item $\mathbf{x}_c^{s}(k) - \boldsymbol{\delta} - \mathbf{y}_{sp} = \mathbf{0}$
+    \end{itemize}
+  \end{exampleblock}
+  \begin{block}{}
+    \begin{itemize}
+      \item Horizonte de predição infinito: não requer $N_p$.
+      \item Custo e restrição terminal garantem estabilidade em malha fechada.
+      \item $\boldsymbol{\delta}$: folgas da restrição terminal, ponderadas por $\mathbf{S}$.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Simulação em Malha Fechada}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Cenário}
+        \begin{itemize}
+          \item Controladores simulados em MATLAB.
+          \item Planta: o mesmo modelo, com diferença de 5\% na matriz $\mathbf{B}$.
+          \item 300 ciclos, com degraus nos \textit{setpoints} dos KPIs.
+          \item Mesma condição inicial para os dois controladores.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Critérios de desempenho}
+        \begin{itemize}
+          \item Tempo de acomodação (98\% do \textit{setpoint}).
+          \item Sobressinal e \textit{offset}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Parâmetros de sintonia}
+        \centering
+        \small
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{lcc}
+          \hline
+                       & MPC                                       & IHMPC    \\
+          \hline
+          $N_c$        & 5                                         & 5        \\
+          $N_p$        & 50                                        & $\infty$ \\
+          $\mathbf{Q}$ & \multicolumn{2}{c}{diag([5 1 1])}                    \\
+          $\mathbf{R}$ & \multicolumn{2}{c}{diag([0,2 0,5 0,5 1])}            \\
+          \hline
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{Resultados}
+
+\begin{frame}{Desempenho dos Controladores}
+  \begin{figure}
+    \centering
+    \includegraphics[height=0.7\textheight,keepaspectratio]{figures/compare_MPCs_slide.png}
+    \caption{MPC convencional $\times$ IHMPC. Fonte: \citeonline{araujo_2026}.}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Métricas de Seguimento de \textit{Setpoint}}
+  \begin{table}
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{lcc}
+      \hline
+                                         & MPC convencional & IHMPC   \\
+      \hline
+      Tempo médio de acomodação / ciclos & 26,22            & 13,56   \\
+      Sobressinal                        & presente         & menor   \\
+      \textit{Offset}                    & ausente          & ausente \\
+      \hline
+    \end{tabular}
+    \caption{Seguimento de \textit{setpoint}.}
+  \end{table}
+\end{frame}

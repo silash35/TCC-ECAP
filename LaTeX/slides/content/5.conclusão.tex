@@ -1,0 +1,48 @@
+\section{Considerações Finais}
+
+\begin{frame}{Conclusões}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Frente 1: PINN}
+        \begin{itemize}
+          \item Reproduz o sentido, o instante e a ordem de grandeza das respostas, com desvios em alguns picos e vales.
+          \item No Raspberry Pi, a PINN em ONNX leva 1,14~s, contra 552,31~s do SciPy ($\approx$ 480$\times$ mais rápida).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Frente 2: controle}
+        \begin{itemize}
+          \item MPC convencional e IHMPC eliminam o \textit{offset}.
+          \item IHMPC: menor sobressinal e acomodação em 13,56 ciclos, contra 26,22 do MPC convencional.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Conclusão geral}
+    Modelos simplificados são uma alternativa promissora à resolução do modelo fenomenológico completo: a PINN viabiliza a execução em plataforma embarcada, e o modelo linear identificado permite o controle preditivo.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Limitações e Trabalhos Futuros}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Limitações}
+        \begin{itemize}
+          \item PINN restrita à etapa de adsorção.
+          \item Controle avaliado em simulação, com o modelo identificado (diferença de 5\% em $\mathbf{B}$) como planta.
+          \item Modelo linear ciclo a ciclo sem ações de controle dentro do ciclo.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Trabalhos futuros}
+        \begin{itemize}
+          \item Estender a PINN às demais etapas do ciclo.
+          \item Avaliar os controladores com o modelo fenomenológico do ciclo completo como planta.
+          \item MPC com modelo detalhado do ciclo (com ou sem PINN), incluindo ações de controle dentro do ciclo.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}

@@ -1,0 +1,29 @@
+# Python
+**/.venv/
+**/__pycache__/
+*.dat
+data.csv
+**/.pixi/
+
+# Dia
+*~
+
+# LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+!background.pdf
+main.pdf

@@ -1,0 +1,33 @@
+\begin{table}[H]
+  \centering
+  \caption{Parâmetros de transporte, calores específicos e propriedades da parede.}
+  \label{tab:param_transporte}
+  \begin{tabular}{p{3.4cm} p{5.4cm} c c}
+    \hline
+    Símbolo                    & Descrição                                                                                    & Unidade                   & Valor                 \\
+    \hline
+    \multicolumn{4}{l}{\textbf{Transporte de massa e de calor}}                                                                                                                   \\
+    \hline
+    $D_{ax}$                   & Coeficiente de dispersão axial de massa                                                      & $\mathrm{m^2/s}$          & $2{,}85\times10^{-5}$ \\ % Dax
+    $\lambda$                  & Coeficiente de dispersão axial de calor                                                      & $\mathrm{W/(m\cdot K)}$   & $0{,}6$               \\ % lam
+    $k_f$                      & Coeficiente de transferência de massa no filme                                               & $\mathrm{m/s}$            & $4{,}54\times10^{-2}$ \\ % kf
+    $(1-\varepsilon)\,a_p k_f$ & Coeficiente volumétrico de transferência de massa no filme (Eq.~\eqref{eq:igualdade_fluxos}) & $\mathrm{s^{-1}}$         & $43{,}58$             \\ % kf_ext
+    $h_f$                      & Coeficiente de transferência de calor gás--partícula                                         & $\mathrm{W/(m^2\cdot K)}$ & $75$                  \\ % hf
+    $h_w$                      & Coeficiente de transferência de calor gás--parede                                            & $\mathrm{W/(m^2\cdot K)}$ & $50$                  \\ % hw
+    $U$                        & Coeficiente global de transferência de calor parede--ambiente                                & $\mathrm{W/(m^2\cdot K)}$ & $20$                  \\ % U
+    \hline
+    \multicolumn{4}{l}{\textbf{Calores específicos}}                                                                                                                              \\
+    \hline
+    $C_p$                      & Calor específico molar do gás a pressão constante                                            & $\mathrm{J/(mol\cdot K)}$ & $34$                  \\ % Cpmix
+    $C_v$                      & Calor específico molar do gás a volume constante                                             & $\mathrm{J/(mol\cdot K)}$ & $25$                  \\ % Cvmix
+    $\hat{C}_{p,s}$            & Calor específico do sólido                                                                   & $\mathrm{J/(kg\cdot K)}$  & $1457$                \\ % Cps
+    \hline
+    \multicolumn{4}{l}{\textbf{Parede da coluna}}                                                                                                                                 \\
+    \hline
+    $\rho_w$                   & Densidade da parede                                                                          & $\mathrm{kg/m^3}$         & $8238$                \\ % rhow
+    $\hat{C}_{p,w}$            & Calor específico da parede                                                                   & $\mathrm{J/(kg\cdot K)}$  & $500$                 \\ % Cpw
+    $\alpha_w$                 & Razão área/volume de troca térmica gás--parede                                               & $\mathrm{m^{-1}}$         & $457$                 \\ % alfaw
+    $\alpha_{wl}$              & Razão área/volume de troca térmica parede--ambiente                                          & $\mathrm{m^{-1}}$         & $499$                 \\ % alfawl
+    \hline
+  \end{tabular}
+\end{table}

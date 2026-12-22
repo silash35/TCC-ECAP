@@ -1,0 +1,186 @@
+\subsection{Processo PSA}
+\label{sec:PSA}
+
+\subsubsection{Descrição do Processo}
+\label{sec:descricao_ciclo}
+
+A Adsorção por Modulação de Pressão (PSA) é um processo de separação de gases em que uma mistura é alimentada a um leito fixo de material adsorvente, o qual retém preferencialmente os componentes de maior afinidade, enquanto os demais deixam a coluna como produto \parencite{grande_2012}.
+A adsorção é favorecida em alta pressão, e a redução da pressão é utilizada para dessorver os componentes retidos e regenerar o adsorvente, sem a necessidade de aporte térmico \parencite{regufe_2015, rebello_2023}.
+Para que a operação seja contínua, o leito percorre ciclicamente uma sequência de etapas, de modo que, ao final de cada ciclo, o processo retorna a uma condição próxima à inicial.
+
+Um ciclo típico é composto por quatro etapas: adsorção, na qual a mistura é alimentada em alta pressão; enxágue, na qual o leito é enriquecido no componente mais adsorvido; despressurização, na qual a pressão é reduzida e o componente retido é dessorvido; e purga, na qual o leito é regenerado em baixa pressão.
+Ao final de cada ciclo, obtêm-se duas correntes de interesse: uma rica no componente mais fortemente adsorvido, como o \ce{CO2}, e outra rica nos componentes de menor afinidade, como \ce{H2} e \ce{CO}.
+A Figura~\ref{fig:ciclo_psa} ilustra o ciclo e as correntes de produto para a purificação de uma corrente contendo \ce{CO2}, \ce{CO} e \ce{H2}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/esquematic_2.png}
+  \caption[Esquema simplificado do ciclo PSA.]{Esquema simplificado do ciclo PSA, indicando as principais etapas e correntes de produto. Fonte: adaptado de \textcite{araujo_2026}.}
+  \label{fig:ciclo_psa}
+\end{figure}
+
+Como o processo converge para um estado estacionário cíclico \parencite{siqueira_2017}, seu desempenho é avaliado ao final de cada ciclo por meio de indicadores-chave de desempenho (KPIs), como a pureza dos produtos e a recuperação do componente de interesse.
+Neste trabalho, consideram-se a pureza de \ce{H2} na corrente de produto, a pureza de \ce{CO2} na corrente rica em \ce{CO2} e a recuperação de \ce{CO2}, dadas por
+\begin{equation}
+  \text{Pur}_{\ce{H2}} =
+  \frac{\displaystyle\int_{0}^{t_{\text{feed}}} C_{\ce{H2}}\,u_0\big|_{z=L}\,dt + \int_{0}^{t_{\text{rinse}}} C_{\ce{H2}}\,u_0\big|_{z=L}\,dt}
+  {\displaystyle\sum_{i=1}^{n_c}\left(\int_{0}^{t_{\text{feed}}} C_{i}\,u_0\big|_{z=L}\,dt + \int_{0}^{t_{\text{rinse}}} C_{i}\,u_0\big|_{z=L}\,dt\right)},
+  \label{eq:pur_h2}
+\end{equation}
+\begin{equation}
+  \text{Pur}_{\ce{CO2}} =
+  \frac{\displaystyle\int_{0}^{t_{\text{blow}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt + \int_{0}^{t_{\text{purge}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt}
+  {\displaystyle\sum_{i=1}^{n_c}\left(\int_{0}^{t_{\text{blow}}} C_{i}\,u_0\big|_{z=0}\,dt + \int_{0}^{t_{\text{purge}}} C_{i}\,u_0\big|_{z=0}\,dt\right)},
+  \label{eq:pur_co2}
+\end{equation}
+\begin{equation}
+  \text{Rec}_{\ce{CO2}} =
+  \frac{\displaystyle\int_{0}^{t_{\text{blow}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt + \int_{0}^{t_{\text{purge}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt - \int_{0}^{t_{\text{rinse}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt}
+  {\displaystyle\int_{0}^{t_{\text{press}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt + \int_{0}^{t_{\text{feed}}} C_{\ce{CO2}}\,u_0\big|_{z=0}\,dt},
+  \label{eq:rec_co2}
+\end{equation}
+em que $C_i$ é a concentração molar do componente $i$ na fase gasosa, $u_0$ é a velocidade superficial do gás, $n_c$ é o número de componentes da mistura e $z$ é a coordenada axial do leito, com $z=0$ e $z=L$ correspondendo, respectivamente, à entrada e à saída da coluna.
+
+A representação fenomenológica desse tipo de processo é feita por modelos baseados em balanços de massa, momento e energia acoplados a equações de equilíbrio de adsorção, como a isoterma de Langmuir e suas extensões para misturas \parencite{regufe_2015, rebello_2022}.
+Esses modelos descrevem o ciclo completo e exigem a integração de sistemas de equações diferenciais parciais e algébricas.
+Neste trabalho, o ciclo completo é simulado no ambiente gPROMS\textsuperscript{\textregistered} com o modelo descrito por \textcite{rebello_2022}, e os resultados dessas simulações são utilizados na identificação do modelo simplificado em espaço de estados.
+
+\subsubsection{Modelo Fenomenológico da Etapa de Adsorção}
+\label{sec:modelo_feed}
+
+O modelo fenomenológico utilizado para representar a etapa de adsorção descreve a dinâmica da adsorção multicomponente, em regime não isotérmico, em um leito fixo (curva de ruptura) com $n_c$ componentes.
+A formulação adotada neste trabalho segue o modelo fenomenológico apresentado por \textcite{nascimento_2026} para a purificação de H$_2$ em CuBTC, o qual se baseia na formulação originalmente desenvolvida por \textcite{silva_2013}.
+O modelo é composto por balanços de massa e de energia que acoplam três domínios: a fase gasosa, a fase sólida (partículas do adsorvente) e a parede da coluna.
+A Figura~\ref{fig:esquema} apresenta o esquema da coluna nos instantes iniciais da etapa de adsorção.
+Nessa etapa, como o CO$_2$ é o componente mais fortemente adsorvido, ele fica retido no leito, e o efluente em $z=L$ é formado pelos componentes de menor afinidade pelo adsorvente (H$_2$ e CH$_4$), antes da ruptura do CO$_2$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=9cm]{figures/esquematic.png}
+  \caption[Representação esquemática da coluna de leito fixo.]{Representação esquemática da coluna de leito fixo nos instantes iniciais da etapa de adsorção, em alta pressão. A mistura CO$_2$ + H$_2$ + CH$_4$ é alimentada em $z=0$.}
+  \label{fig:esquema}
+\end{figure}
+
+Para reduzir a complexidade do modelo, sem perder a representação dos principais fenômenos de transporte e de equilíbrio envolvidos, adotaram-se as seguintes hipóteses simplificadoras: (i) o gás segue a lei dos gases ideais; (ii) não há gradientes radiais de massa, calor e velocidade, e o escoamento é do tipo pistonado com dispersão axial; (iii) a porosidade do leito é constante; (iv) a perda de carga é desprezível, de modo que a pressão e a velocidade superficial são constantes ao longo do leito; (v) as resistências externas à transferência de massa e de calor são descritas pelo modelo do filme; (vi) a resistência interna à transferência de massa é descrita pelo modelo da força motriz linear (LDF); (vii) o fluxo através do filme é igual ao fluxo no interior da partícula (estado quase-estacionário na interface); (viii) não há gradientes de temperatura no interior das partículas; (ix) a concentração total é considerada uniforme no termo de dispersão axial de massa; e (x) a condução axial na parede da coluna é desprezível.
+
+O balanço de massa para cada componente $i$ ($i = 1, \dots, n_c$) na fase gasosa é dado por
+\begin{equation}
+  \varepsilon \frac{\partial C_i}{\partial t}
+  = \varepsilon D_{ax} \frac{\partial^2 C_i}{\partial z^2}
+  - u \frac{\partial C_i}{\partial z}
+  - (1 - \varepsilon)\, a_p k_f \left( C_i - C_{s,i} \right),
+  \label{eq:balanco_massa_gas}
+\end{equation}
+em que $C_i$ é a concentração do componente $i$ na fase gasosa (mol/m$^3$), $t$ é o tempo (s), $z$ é a posição axial (m) e $C_{s,i}$ é a concentração do componente $i$ na interface gás--sólido (mol/m$^3$).
+
+O balanço de energia na fase gasosa é dado por
+\begin{equation}
+  \begin{split}
+    \varepsilon C_T C_v \frac{\partial T_g}{\partial t}
+    ={} & \lambda \frac{\partial^2 T_g}{\partial z^2}
+    - u\, C_T C_p \frac{\partial T_g}{\partial z}
+    + \varepsilon R_g T_g \frac{\partial C_T}{\partial t}        \\
+        & - (1 - \varepsilon)\, a_p h_f \left( T_g - T_p \right)
+    - \frac{4 h_w}{d_{wi}} \left( T_g - T_w \right),
+  \end{split}
+  \label{eq:balanco_energia_gas}
+\end{equation}
+em que $C_T = \sum_{i=1}^{n_c} C_i$ é a concentração total do gás (mol/m$^3$) e $T_g$, $T_p$ e $T_w$ são as temperaturas do gás, da partícula e da parede, respectivamente (K).
+
+A taxa de transferência de massa no interior da partícula é descrita pelo modelo LDF,
+\begin{equation}
+  \frac{\partial \bar{q}_i}{\partial t}
+  = \frac{15 D_{p,i}}{R_p^2} \left( q_i^{*} - \bar{q}_i \right),
+  \label{eq:ldf}
+\end{equation}
+em que $\bar{q}_i$ é a concentração adsorvida média do componente $i$ na partícula (mol/kg) e $q_i^{*}$ é a concentração adsorvida em equilíbrio com $C_{s,i}$ (mol/kg).
+A concentração na interface $C_{s,i}$ é obtida igualando a taxa de transferência de massa através do filme externo à taxa de adsorção no interior da partícula \parencite{nascimento_2026}:
+\begin{equation}
+  (1 - \varepsilon)\, a_p k_f \left( C_i - C_{s,i} \right)
+  = \rho_b \, \frac{15 D_{p,i}}{R_p^2} \left( q_i^{*} - \bar{q}_i \right).
+  \label{eq:igualdade_fluxos}
+\end{equation}
+
+O equilíbrio de adsorção é descrito pela isoterma de Langmuir \parencite{silva_2013}, aplicada a cada componente,
+\begin{equation}
+  q_i^{*} = q_{m,i} \, \frac{b_i P_{s,i}}{1 + b_i P_{s,i}},
+  \qquad
+  b_i = b_{\infty,i} \exp\!\left( \frac{-\Delta H_i}{R_g T_p} \right),
+  \qquad
+  P_{s,i} = C_{s,i} R_g T_p,
+  \label{eq:langmuir}
+\end{equation}
+em que $b_i$ é a constante de afinidade (bar$^{-1}$) e $P_{s,i}$ é a pressão parcial do componente $i$ na interface (bar).
+
+O balanço de energia na fase sólida é dado por
+\begin{equation}
+  \begin{split}
+    (1 - \varepsilon) \left[ \rho_p \sum_{i=1}^{n_c} \bar{q}_i C_{v,\mathrm{ads},i} + \rho_p \hat{C}_{p,s} \right] \frac{\partial T_p}{\partial t}
+    ={} & \rho_b \sum_{i=1}^{n_c} \left( -\Delta H_i \right) \frac{\partial \bar{q}_i}{\partial t} \\
+        & + (1 - \varepsilon)\, a_p h_f \left( T_g - T_p \right).
+  \end{split}
+  \label{eq:balanco_energia_solido}
+\end{equation}
+
+A parede troca calor com a fase gasosa e com o ambiente externo, o que resulta em
+\begin{equation}
+  \rho_w \hat{C}_{p,w} \frac{\partial T_w}{\partial t}
+  = \alpha_w h_w \left( T_g - T_w \right)
+  - \alpha_{wl} U \left( T_w - T_{\mathrm{ext}}(t) \right),
+  \label{eq:balanco_energia_parede}
+\end{equation}
+com
+\begin{equation}
+  \begin{split}
+    \alpha_w    & = \frac{d_{wi}}{e_w \left( d_{wi} + e_w \right)},                                           \\
+    \alpha_{wl} & = \frac{2}{\left( d_{wi} + e_w \right) \ln\!\left( \dfrac{d_{wi} + 2 e_w}{d_{wi}} \right)},
+  \end{split}
+  \label{eq:alfa_parede}
+\end{equation}
+em que $e_w$ é a espessura da parede (m).
+
+Na entrada da coluna ($z = 0$) foram adotadas condições de contorno do tipo Danckwerts \parencite{nascimento_2026},
+\begin{align}
+  \varepsilon D_{ax} \frac{\partial C_i}{\partial z} \bigg|_{z=0}
+   & = u \left( C_i(0,t) - C_{i,\mathrm{in}} \right), \label{eq:cc_entrada_massa}                                      \\
+  \lambda \frac{\partial T_g}{\partial z} \bigg|_{z=0}
+   & = u\, C_p \left( C_T(0,t)\, T_g(0,t) - C_{T,\mathrm{in}}\, T_{\mathrm{in}} \right), \label{eq:cc_entrada_energia}
+\end{align}
+e, na saída ($z = L$), gradientes nulos,
+\begin{align}
+  \frac{\partial C_i}{\partial z} \bigg|_{z=L} & = 0, \label{eq:cc_saida_massa}   \\
+  \frac{\partial T_g}{\partial z} \bigg|_{z=L} & = 0. \label{eq:cc_saida_energia}
+\end{align}
+
+Inicialmente, a coluna encontra-se saturada com H$_2$ e em equilíbrio térmico com a temperatura de alimentação:
+\begin{align}
+   & C_{\mathrm{H_2}}(z,0) = C_{T,\mathrm{in}}, \qquad C_i(z,0) = 0 \quad (i \neq \mathrm{H_2}), \label{eq:ci_conc}             \\
+   & \bar{q}_{\mathrm{H_2}}(z,0) = q_{\mathrm{H_2}}^{*}, \qquad \bar{q}_i(z,0) = 0 \quad (i \neq \mathrm{H_2}), \label{eq:ci_q} \\
+   & T_g(z,0) = T_p(z,0) = T_w(z,0) = T_{\mathrm{in}}, \label{eq:ci_temp}
+\end{align}
+em que $q_{\mathrm{H_2}}^{*}$ é a concentração adsorvida de H$_2$ em equilíbrio com o gás de preenchimento (mol/kg), calculada pela Eq.~\eqref{eq:langmuir}.
+
+Assim, as Eqs.~\eqref{eq:balanco_massa_gas}--\eqref{eq:alfa_parede} formam um sistema algébrico-diferencial: EDPs acopladas para $C_i$ e $T_g$, EDOs locais (sem acoplamento espacial) para $\bar{q}_i$, $T_p$ e $T_w$, e $n_c$ equações algébricas para $C_{s,i}$ em cada posição axial.
+Já as Eqs.~\eqref{eq:cc_entrada_massa}--\eqref{eq:cc_saida_energia} são as condições de contorno em $z=0$ e $z=L$ para as EDPs, e as Eqs.~\eqref{eq:ci_conc}--\eqref{eq:ci_temp} são as condições iniciais do sistema.
+As condições de contorno em $z=0$ garantem o balanço de massa e de energia na entrada, considerando a dispersão axial, e as de $z=L$ indicam que a composição e a temperatura do gás não variam mais ao sair do leito.
+As condições iniciais representam a coluna saturada com H$_2$, em equilíbrio térmico com a alimentação.
+
+Os parâmetros geométricos e operacionais da coluna são apresentados na Tabela~\ref{tab:param_geometria}.
+A pressão total $P$ é constante ao longo do leito, conforme a hipótese (iv), e a velocidade superficial é obtida da vazão volumétrica de alimentação $Q_{\mathrm{in}}$ por $u = Q_{\mathrm{in}} / (\pi d_{wi}^2 / 4)$.
+A concentração total na alimentação é $C_{T,\mathrm{in}} = P / (R_g T_{\mathrm{in}})$ e a concentração de cada componente é $C_{i,\mathrm{in}} = y_{i,\mathrm{in}}\, C_{T,\mathrm{in}}$, em que $y_{i,\mathrm{in}}$ é a fração molar do componente $i$ na alimentação.
+
+\input{../common/tabela_param_geometria}
+
+Os coeficientes de transporte de massa e de calor, os calores específicos e as propriedades da parede da coluna são apresentados na Tabela~\ref{tab:param_transporte}.
+
+\input{../common/tabela_param_transporte}
+
+Os parâmetros específicos de cada componente, incluindo os da isoterma de Langmuir, do modelo LDF e dos calores específicos da fase adsorvida, são apresentados nas Tabelas~\ref{tab:param_componentes_h2}, \ref{tab:param_componentes_ch4} e \ref{tab:param_componentes_co2}.
+Os componentes são numerados como $i = 1$ (H$_2$), $i = 2$ (CH$_4$) e $i = 3$ (CO$_2$), de modo que $n_c = 3$.
+
+\input{../common/tabela_param_componentes}
+
+A discretização espacial foi realizada por diferenças finitas em uma malha uniforme de 25 pontos, com diferenças regressivas de primeira ordem (\textit{upwind}) para as derivadas espaciais de primeira ordem e diferenças centradas de segunda ordem para as derivadas segundas. Os valores nos contornos são obtidos algebricamente a partir das condições de contorno.
+
+Este modelo fenomenológico não é utilizado para o controle neste trabalho, pois descreve apenas a etapa de adsorção, enquanto o controle do processo PSA requer a representação do ciclo completo.
+Seu papel é o de referência e de fonte de dados: ele é resolvido numericamente para gerar as trajetórias de treinamento e de teste da PINN e serve de base para o cálculo do resíduo físico imposto à rede, além de ser a solução de referência com a qual se comparam a precisão e o custo computacional do modelo substituto.

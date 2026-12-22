@@ -1,0 +1,107 @@
+\section{Resultados e Discussão}
+
+Os resultados são apresentados em duas partes, na mesma ordem da Metodologia.
+Primeiro, avalia-se a capacidade da PINN de reproduzir a dinâmica da etapa de adsorção simulada com o SciPy, tomada como referência, em um cenário de teste não utilizado no treinamento, e compara-se o custo computacional da PINN, executada em PyTorch e em ONNX Runtime, com o da simulação do modelo fenomenológico.
+Em seguida, valida-se o modelo simplificado em espaço de estados com os dados do gPROMS\textsuperscript{\textregistered} e comparam-se o MPC convencional e o IHMPC em simulações em malha fechada.
+
+\subsection{Desempenho preditivo}
+
+A Figura~\ref{fig:comparacao} compara as predições da PINN com a simulação do SciPy no conjunto de teste, que corresponde a 20 horas de operação sob perturbações na temperatura externa.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../../figures/PINN_comparison.png}
+  \caption{Comparação entre a PINN e a simulação com o SciPy no conjunto de teste.}
+  \label{fig:comparacao}
+\end{figure}
+
+O painel superior da Figura~\ref{fig:comparacao} mostra o perfil de $T_{ext}$ aplicado, formado por degraus e por trechos de variação contínua.
+Os painéis inferiores mostram a resposta da coluna em termos da razão $C/C_0$ no final do leito ($z=L$), isto é, na saída da coluna, em que $C$ é a concentração do componente no gás nesse ponto e $C_0$ é a sua concentração na alimentação.
+Valores acima de 1 indicam que o gás deixa a coluna mais concentrado no componente do que a alimentação, o que ocorre quando há liberação líquida do componente pelo adsorvente, e valores abaixo de 1 indicam retenção líquida no leito.
+O \ce{H2} é apresentado em um painel separado porque suas variações são menores que as dos demais componentes e ficariam imperceptíveis na mesma escala.
+
+A PINN reproduz adequadamente as respostas dos três componentes.
+Entretanto, maiores desvios aparecem na amplitude de alguns picos e vales.
+
+A Tabela~\ref{tab:metrics_rb} quantifica a concordância por grupo de variáveis de estado.
+As métricas consideram todos os nós da malha e todos os instantes do conjunto de teste, e não apenas a saída da coluna mostrada na Figura~\ref{fig:comparacao}.
+Observa-se que as métricas obtidas com a PINN em PyTorch e em ONNX são praticamente idênticas, o que indica que a exportação para o ONNX não altera o comportamento do modelo.
+
+\input{../common/tabela_rb_metricas.tex}
+
+\subsection{Desempenho computacional}
+\label{subsec:res_tempo}
+
+Os tempos de execução foram medidos em duas plataformas diferentes.
+Os resultados do computador são apresentados primeiro, seguidos dos resultados do Raspberry Pi, que representa o cenário embarcado.
+
+A Tabela~\ref{tab:inference_time_pc} apresenta os tempos mínimo, médio e máximo de 100 execuções do cenário de teste no computador para cada abordagem, e a Figura~\ref{fig:benchmark_pc} mostra a distribuição desses tempos.
+
+\input{../common/tabela_pc_tempos.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../../figures/benchmark_pc_frequency.png}
+  \caption[Distribuição dos tempos de execução no computador.]{Distribuição dos tempos de execução em 100 repetições no computador para a PINN em ONNX, a PINN em PyTorch e a simulação com o SciPy. As linhas tracejadas indicam a média.}
+  \label{fig:benchmark_pc}
+\end{figure}
+
+Os tempos da Tabela~\ref{tab:inference_time_pc} mostram que a simulação do modelo fenomenológico com o SciPy, resolvido pelo método BDF, é a mais custosa das três abordagens.
+A PINN em PyTorch reduz significativamente esse tempo, e a PINN em ONNX Runtime o reduz ainda mais, sendo a abordagem mais rápida.
+Como a rede é a mesma nos dois casos, a diferença observada entre o PyTorch e o ONNX está associada ao formato e ao \textit{runtime} de execução.
+Uma possível explicação é que o ONNX Runtime executa um grafo estático otimizado, o que pode reduzir o tempo gasto na execução de cada inferência.
+
+As distribuições da Figura~\ref{fig:benchmark_pc} não se sobrepõem entre as três abordagens, de modo que mesmo as execuções mais lentas da PINN, em PyTorch ou em ONNX, são mais rápidas que as mais rápidas do SciPy.
+A PINN em ONNX apresenta a maior parte das execuções concentrada nos menores valores e uma cauda à direita, o que indica execuções ocasionais mais lentas que a média.
+Ainda assim, mesmo essas execuções permanecem muito abaixo do tempo médio do SciPy.
+
+A Tabela~\ref{tab:inference_time_rb} e a Figura~\ref{fig:benchmark_rb} apresentam os resultados equivalentes para o Raspberry Pi 4 Model B.
+
+\input{../common/tabela_rb_tempos.tex}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../../figures/benchmark_rb_frequency.png}
+  \caption[Distribuição dos tempos de execução no Raspberry Pi 4 Model B.]{Distribuição dos tempos de execução em 100 repetições no Raspberry Pi 4 Model B para a PINN em ONNX, a PINN em PyTorch e a simulação com o SciPy. As linhas tracejadas indicam a média.}
+  \label{fig:benchmark_rb}
+\end{figure}
+
+No Raspberry Pi, os tempos de todas as abordagens são maiores do que no computador, o que é esperado em função do processador de menor desempenho da placa.
+Na simulação do modelo fenomenológico, o tempo do SciPy ultrapassa 500~s em todas as execuções, o que torna essa abordagem muito custosa no cenário embarcado.
+A ordenação entre as abordagens se mantém, com o SciPy como a mais lenta, a PINN em PyTorch em posição intermediária e a PINN em ONNX Runtime como a mais rápida.
+
+\subsection{Validação do Modelo em Espaço de Estados}
+\label{sec:res_arx}
+
+A Figura~\ref{fig:comparison_arx} compara os KPIs obtidos com o modelo fenomenológico no gPROMS\textsuperscript{\textregistered} e as saídas do modelo identificado em espaço de estados, ao longo de 200 ciclos, dos quais 50\% foram utilizados na identificação e 50\% na validação.
+Como o modelo em espaço de estados é o ARX reescrito com $\mathbf{C}=\mathbf{I}$, as suas saídas coincidem com as do ARX.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/comparision-ARX.png}
+  \caption[Comparação entre o modelo fenomenológico e o modelo identificado.]{Dados de identificação e validação ao longo de 200 ciclos. Acima, as durações das etapas do ciclo (entradas); abaixo, os KPIs obtidos pela simulação do modelo fenomenológico no gPROMS\textsuperscript{\textregistered} (pontos) e estimados pelo modelo ARX (linhas). Os primeiros 50\% dos ciclos foram utilizados para a identificação e os demais para a validação. Fonte: adaptado de \textcite{araujo_2026}.}
+  \label{fig:comparison_arx}
+\end{figure}
+
+O modelo identificado acompanha a tendência e a ordem de grandeza dos três KPIs, tanto no trecho de identificação quanto no de validação, inclusive após as mudanças nas durações das etapas.
+Os maiores desvios aparecem logo após variações abruptas das entradas, como as próximas ao ciclo 150, e, por se tratar de um modelo linear, era esperado que ele não reproduzisse todos os efeitos não lineares do processo.
+Esse nível de aderência foi considerado suficiente para o uso do modelo como modelo interno dos controladores preditivos.
+
+\subsection{Desempenho dos Controladores em Malha Fechada}
+\label{sec:res_controladores}
+
+Foram avaliadas duas implementações de Controle Preditivo Baseado em Modelo: a formulação convencional e o IHMPC, considerando o desempenho no seguimento de \textit{setpoint}.
+A Figura~\ref{fig:compare_mpcs} apresenta o desempenho do MPC convencional e do IHMPC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/compare_MPCs.png}
+  \caption[Comparação entre o MPC convencional e o IHMPC.]{Comparação entre as entradas e saídas do sistema controlado pelo MPC convencional e pelo IHMPC, mostrando a resposta do sistema à variação do \textit{setpoint}. Fonte: \textcite{araujo_2026}.}
+  \label{fig:compare_mpcs}
+\end{figure}
+
+Observa-se que o MPC convencional foi capaz de eliminar o \textit{offset}, atingindo o \textit{setpoint} em regime permanente.
+Entretanto, apresenta um tempo de acomodação elevado, com média de 26,22 ciclos, considerando o critério de atingir 98\% do valor do \textit{setpoint}.
+Além disso, observa-se a ocorrência de sobressinal durante a resposta transitória.
+Já o IHMPC atinge o \textit{setpoint} mais rapidamente, com tempo médio de acomodação de 13,56 ciclos.
+Apresenta ainda menor sobressinal, ausência de \textit{offset} e uma resposta transitória mais eficiente.

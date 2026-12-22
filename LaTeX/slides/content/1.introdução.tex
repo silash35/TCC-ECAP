@@ -1,0 +1,59 @@
+\section{Introdução}
+
+\begin{frame}
+  \begin{block}{Por que separar gases?}
+    \begin{itemize}
+      \item \ce{CO2} atmosférico: de 280~ppm (pré-industrial) para mais de 420~ppm em 2024 \cite{lindsey_2025}.
+      \item Mitigar as emissões depende de separar o \ce{CO2} das demais espécies da corrente gasosa.
+      \item Essa necessidade é mais ampla: gás natural, hidrogênio, gás de síntese (\textit{syngas}) e \textit{upgrading} de biogás \cite{bahrun_2022,regufe_2015,rufford_2012}.
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Por que Adsorção por Modulação de Pressão (PSA)?}
+    \begin{itemize}
+      \item Versátil: aplicável à purificação de H$_2$, ao ajuste da razão H$_2$/CO no syngas e à remoção de CO$_2$ de biogás \cite{regufe_2015,bahrun_2022}.
+      \item Regenera o adsorvente \textbf{pela redução de pressão}, sem solventes ou reagentes químicos \cite{rebello_2023,regufe_2015}.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}
+  \begin{alertblock}{O problema}
+    \begin{itemize}
+      \item Modelos de primeiros princípios: alta fidelidade, mas exigem integrar equações diferenciais parciais (EDPs) e equações algébricas acopladas.
+      \item O custo computacional e o alto tempo de resposta dificulta otimização em tempo real e o controle preditivo em plataformas embarcadas de baixo custo.
+    \end{itemize}
+  \end{alertblock}
+  \begin{block}{Modelos substitutos}
+    \begin{itemize}
+      \item \citeonline{rebello_2023} utilizaram redes neurais artificiais como modelos substitutos de unidades PSA.
+      \item \citeonline{martins_2021} empregaram uma rede neural recorrente para predizer indicadores de desempenho de uma unidade PSA.
+      \item \citeonline{wu_2025} modelaram o ciclo PSA com redes neurais fenomenologicamente informadas (PINNs, do inglês \textit{Physics-Informed Neural Networks}), usando cinco sub-redes (uma por etapa).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Este trabalho é composto por duas frentes}
+  \begin{exampleblock}{Objetivo geral}
+    Desenvolver e avaliar modelos simplificados do processo PSA para viabilizar simulação rápida e controle preditivo.
+  \end{exampleblock}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Frente 1: PINN (etapa de adsorção)}
+        \begin{itemize}
+          \item PINN em tempo discreto, autorregressiva (preditor um passo à frente).
+          \item Dados simulados no SciPy sob perturbações na temperatura externa ($T_{ext}$).
+          \item Execução em \textbf{Raspberry Pi}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Frente 2: controle \cite{araujo_2026}}
+        \begin{itemize}
+          \item Modelo ciclo a ciclo linear identificado.
+          \item Modelo interno de controladores preditivos.
+          \item Controle preditivo baseado em modelo (MPC) convencional $\times$ MPC de horizonte infinito (IHMPC), manipulando os tempos das etapas.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
